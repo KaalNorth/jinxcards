@@ -172,25 +172,11 @@ button:disabled {
     pointer-events: none;
 }
 
-.background-layer {
-    z-index: 1;
-}
-
-.artwork-layer {
-    z-index: 2;
-}
-
-.effect-layer {
-    z-index: 3;
-}
-
-.frame-layer {
-    z-index: 4;
-}
-
-.number-layer {
-    z-index: 5;
-}
+.background-layer { z-index: 1; }
+.artwork-layer { z-index: 2; }
+.effect-layer { z-index: 3; }
+.frame-layer { z-index: 4; }
+.number-layer { z-index: 5; }
 
 .save-card {
     width: 184px;
@@ -211,22 +197,10 @@ button:disabled {
 }
 
 @media (max-width: 520px) {
-    body {
-        padding: 16px 12px;
-    }
-
-    .panel {
-        padding: 17px;
-    }
-
-    .previews {
-        justify-content: center;
-        gap: 22px;
-    }
-
-    h1 {
-        font-size: 23px;
-    }
+    body { padding: 16px 12px; }
+    .panel { padding: 17px; }
+    .previews { justify-content: center; gap: 22px; }
+    h1 { font-size: 23px; }
 }
 </style>
 </head>
@@ -338,19 +312,10 @@ button:disabled {
 
 <script>
 
-/* =============================================
-   1. CREATOR SETTINGS
-   ============================================= */
-
 const CARD_WIDTH = 184;
 const CARD_HEIGHT = 238;
 
-const COLOURS = [
-    "Blue",
-    "Red",
-    "Green",
-    "Yellow"
-];
+const COLOURS = ["Blue", "Red", "Green", "Yellow"];
 
 const RARITIES = [
     "Monster",
@@ -361,12 +326,7 @@ const RARITIES = [
     "Rainbow"
 ];
 
-const SIDES = [
-    "top",
-    "right",
-    "bottom",
-    "left"
-];
+const SIDES = ["top", "right", "bottom", "left"];
 
 const assetCache = new Map();
 
@@ -379,7 +339,7 @@ const statusText = document.getElementById("status");
 
 
 /* =============================================
-   2. CREATE NUMBER DROPDOWNS
+   1. CREATE NUMBER DROPDOWNS
    ============================================= */
 
 document.querySelectorAll(".number-select").forEach(select => {
@@ -404,7 +364,7 @@ document.getElementById("leftNumber").value = "4";
 
 
 /* =============================================
-   3. READ SELECTED NUMBERS
+   2. READ SELECTED NUMBERS
    ============================================= */
 
 function getSelectedNumbers() {
@@ -420,7 +380,7 @@ function getSelectedNumbers() {
 
 
 /* =============================================
-   4. LOAD INDIVIDUAL IMAGES
+   3. LOAD INDIVIDUAL IMAGES
    ============================================= */
 
 function loadImage(path) {
@@ -430,7 +390,6 @@ function loadImage(path) {
         const image = new Image();
 
         image.onload = () => resolve(image);
-
         image.onerror = () => resolve(null);
 
         image.src = path;
@@ -441,8 +400,23 @@ function loadImage(path) {
 
 
 /* =============================================
+   4. FRAME FILENAME HELPER
+   Lowercase names, except SE.
+   ============================================= */
+
+function getFrameFilename(rarity) {
+
+    if (rarity === "SE") {
+        return "SE.png";
+    }
+
+    return `${rarity.toLowerCase()}.png`;
+
+}
+
+
+/* =============================================
    5. BUILD ASSET LIST
-   All folder names are lowercase.
    ============================================= */
 
 function buildAssetPaths() {
@@ -457,17 +431,7 @@ function buildAssetPaths() {
 
     }
 
-    for (const colour of COLOURS) {
-
-        const colourFolder = colour.toLowerCase();
-
-        for (const rarity of RARITIES) {
-
-            paths.push(`frames/${colourFolder}/${rarity}.png`);
-
-        }
-
-    }
+    // Frames: lowercase except SE.
 
     for (const colour of COLOURS) {
 
@@ -475,11 +439,31 @@ function buildAssetPaths() {
 
         for (const rarity of RARITIES) {
 
-            paths.push(`effects/${rarity}_${colourFolder}.png`);
+            paths.push(
+                `frames/${colourFolder}/${getFrameFilename(rarity)}`
+            );
 
         }
 
     }
+
+    // Standard effects.
+
+    for (const colour of COLOURS) {
+
+        const colourFolder = colour.toLowerCase();
+
+        for (const rarity of RARITIES) {
+
+            paths.push(
+                `effects/${rarity}_${colourFolder}.png`
+            );
+
+        }
+
+    }
+
+    // Special overlays.
 
     for (const colour of COLOURS) {
 
@@ -492,6 +476,8 @@ function buildAssetPaths() {
         paths.push(`frames/${colourFolder}/rainbow-lightning.png`);
 
     }
+
+    // Number images.
 
     for (const side of SIDES) {
 
@@ -527,7 +513,6 @@ async function loadAllAssets() {
             if (image) {
 
                 assetCache.set(path, image);
-
                 loadedCount++;
 
             }
@@ -561,7 +546,7 @@ function getCardLayers(colour, rarity) {
         type: "background"
     });
 
-    // Layer 2: Uploaded artwork.
+    // Layer 2: Artwork.
 
     layers.push({
         image: artworkImage,
@@ -575,7 +560,7 @@ function getCardLayers(colour, rarity) {
         type: "effect"
     });
 
-    // Special cards.
+    // Special lines.
 
     if (rarity === "Special") {
 
@@ -587,19 +572,15 @@ function getCardLayers(colour, rarity) {
 
     }
 
-    // Player cards.
+    // Player effects.
 
     if (rarity === "Player") {
-
-        // Lines on top.
 
         layers.push({
             image: assetCache.get(`frames/${colourFolder}/player-lines.png`),
             type: "effect",
             noScreen: true
         });
-
-        // Lightning underneath.
 
         layers.push({
             image: assetCache.get(`frames/${colourFolder}/player-lightning.png`),
@@ -608,7 +589,7 @@ function getCardLayers(colour, rarity) {
 
     }
 
-    // SE cards.
+    // SE effects.
 
     if (rarity === "SE") {
 
@@ -625,7 +606,7 @@ function getCardLayers(colour, rarity) {
 
     }
 
-    // Rainbow cards.
+    // Rainbow effects.
 
     if (rarity === "Rainbow") {
 
@@ -645,7 +626,9 @@ function getCardLayers(colour, rarity) {
     // Layer 4: Selected frame.
 
     layers.push({
-        image: assetCache.get(`frames/${colourFolder}/${rarity}.png`),
+        image: assetCache.get(
+            `frames/${colourFolder}/${getFrameFilename(rarity)}`
+        ),
         type: "frame"
     });
 
@@ -656,7 +639,9 @@ function getCardLayers(colour, rarity) {
     for (const side of SIDES) {
 
         layers.push({
-            image: assetCache.get(`numbers/${side}/${numbers[side]}.png`),
+            image: assetCache.get(
+                `numbers/${side}/${numbers[side]}.png`
+            ),
             type: "number"
         });
 
@@ -672,8 +657,6 @@ function getCardLayers(colour, rarity) {
    ============================================= */
 
 function renderCardPreview(colour) {
-
-    // FIX: Match the uppercase data-colour in the HTML.
 
     const card = document.querySelector(
         `.card[data-colour="${colour}"]`
@@ -701,33 +684,22 @@ function renderCardPreview(colour) {
 
             img.className = "background-layer";
 
-        }
-        else if (layer.type === "artwork") {
+        } else if (layer.type === "artwork") {
 
             img.className = "artwork-layer";
 
-        }
-        else if (layer.type === "effect") {
+        } else if (layer.type === "effect") {
 
             img.className = "effect-layer";
 
-            if (layer.noScreen) {
+            img.style.mixBlendMode =
+                layer.noScreen ? "normal" : "screen";
 
-                img.style.mixBlendMode = "normal";
-
-            } else {
-
-                img.style.mixBlendMode = "screen";
-
-            }
-
-        }
-        else if (layer.type === "frame") {
+        } else if (layer.type === "frame") {
 
             img.className = "frame-layer";
 
-        }
-        else if (layer.type === "number") {
+        } else if (layer.type === "number") {
 
             img.className = "number-layer";
 
