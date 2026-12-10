@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,19 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Creator</title>
 
-<!-- =========================================
-     1. LOAD THE ZIP LIBRARY
-     Used by the Export All button.
-     ========================================= -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
 <style>
-
-/* =========================================
-   2. GENERAL PAGE APPEARANCE
-   Modern dark interface
-   ========================================= */
-
 * {
     box-sizing: border-box;
 }
@@ -53,10 +42,6 @@ h2 {
     color: #e5e7eb;
 }
 
-/* =========================================
-   3. PANELS
-   ========================================= */
-
 .panel {
     background: #22252e;
     padding: 24px;
@@ -65,10 +50,6 @@ h2 {
     border-radius: 10px;
     box-shadow: 0 4px 14px rgba(0,0,0,0.15);
 }
-
-/* =========================================
-   4. INPUTS AND DROPDOWN MENUS
-   ========================================= */
 
 .controls {
     display: grid;
@@ -119,10 +100,6 @@ input::file-selector-button {
     cursor: pointer;
 }
 
-/* =========================================
-   5. BUTTONS
-   ========================================= */
-
 button {
     padding: 10px 14px;
     border: 1px solid #5269b5;
@@ -148,10 +125,6 @@ button:disabled {
     transform: none;
 }
 
-/* =========================================
-   6. HELP AND STATUS MESSAGES
-   ========================================= */
-
 .help {
     font-size: 13px;
     color: #969cab;
@@ -164,11 +137,6 @@ button:disabled {
     margin-top: 14px;
     line-height: 1.5;
 }
-
-/* =========================================
-   7. FOUR CARD PREVIEWS
-   Cards remain exactly 184 x 238 pixels.
-   ========================================= */
 
 .previews {
     display: flex;
@@ -194,8 +162,6 @@ button:disabled {
     box-shadow: 0 6px 18px rgba(0,0,0,0.35);
 }
 
-/* Every image layer fills the entire card. */
-
 .card img {
     position: absolute;
     top: 0;
@@ -205,10 +171,6 @@ button:disabled {
     object-fit: fill;
     pointer-events: none;
 }
-
-/* =========================================
-   8. CARD LAYER ORDER
-   ========================================= */
 
 .background-layer {
     z-index: 1;
@@ -230,10 +192,6 @@ button:disabled {
     z-index: 5;
 }
 
-/* =========================================
-   9. SAVE AND EXPORT BUTTONS
-   ========================================= */
-
 .save-card {
     width: 184px;
     background: #343a49;
@@ -252,12 +210,7 @@ button:disabled {
     border-color: #7188d8;
 }
 
-/* =========================================
-   10. MOBILE LAYOUT
-   ========================================= */
-
 @media (max-width: 520px) {
-
     body {
         padding: 16px 12px;
     }
@@ -274,9 +227,7 @@ button:disabled {
     h1 {
         font-size: 23px;
     }
-
 }
-
 </style>
 </head>
 
@@ -286,10 +237,6 @@ button:disabled {
 
 <h1>Card Creator</h1>
 
-<!-- =========================================
-     8. ARTWORK UPLOAD AND RARITY SELECTION
-     ========================================= -->
-
 <section class="panel">
 
     <h2>Card Settings</h2>
@@ -298,16 +245,11 @@ button:disabled {
 
         <div>
             <label for="artworkUpload">Upload Artwork (184px x 238px)</label>
-            <input
-                type="file"
-                id="artworkUpload"
-                accept="image/*"
-            >
+            <input type="file" id="artworkUpload" accept="image/*">
         </div>
 
         <div>
             <label for="raritySelect">Card Frame</label>
-
             <select id="raritySelect">
                 <option value="Monster">Monster</option>
                 <option value="Medium">Medium Monster</option>
@@ -319,12 +261,6 @@ button:disabled {
         </div>
 
     </div>
-
-    <!-- =========================================
-         9. NUMBER SELECTION MENUS
-         Each position has its own dropdown.
-         All four positions offer numbers 1-10.
-         ========================================= -->
 
     <div style="margin-top: 22px;">
 
@@ -364,12 +300,6 @@ button:disabled {
 
 </section>
 
-
-<!-- =========================================
-     10. FOUR CARD PREVIEWS
-     Each preview has its own Save button.
-     ========================================= -->
-
 <section class="panel">
 
     <h2>Card Previews</h2>
@@ -378,55 +308,38 @@ button:disabled {
 
         <div class="card-item">
             <div class="card" data-colour="Blue"></div>
-            <button class="save-card" data-colour="Blue">
-                Save Blue
-            </button>
+            <button class="save-card" data-colour="Blue">Save Blue</button>
         </div>
 
         <div class="card-item">
             <div class="card" data-colour="Red"></div>
-            <button class="save-card" data-colour="Red">
-                Save Red
-            </button>
+            <button class="save-card" data-colour="Red">Save Red</button>
         </div>
 
         <div class="card-item">
             <div class="card" data-colour="Green"></div>
-            <button class="save-card" data-colour="Green">
-                Save Green
-            </button>
+            <button class="save-card" data-colour="Green">Save Green</button>
         </div>
 
         <div class="card-item">
             <div class="card" data-colour="Yellow"></div>
-            <button class="save-card" data-colour="Yellow">
-                Save Yellow
-            </button>
+            <button class="save-card" data-colour="Yellow">Save Yellow</button>
         </div>
 
     </div>
 
-    <!-- =========================================
-         11. EXPORT ALL BUTTON
-         Downloads all four cards in one ZIP.
-         ========================================= -->
-
     <div style="margin-top: 22px;">
-        <button id="exportAll">
-            Export All Four Cards (ZIP)
-        </button>
+        <button id="exportAll">Export All Four Cards (ZIP)</button>
     </div>
 
 </section>
 
 </main>
 
-
 <script>
 
 /* =============================================
-   12. CREATOR SETTINGS
-   Main settings used throughout the JavaScript.
+   1. CREATOR SETTINGS
    ============================================= */
 
 const CARD_WIDTH = 184;
@@ -455,22 +368,18 @@ const SIDES = [
     "left"
 ];
 
-// Stores all loaded images.
 const assetCache = new Map();
 
-// Stores the uploaded artwork.
 let artworkImage = null;
 let artworkObjectUrl = null;
 
-// References to the page controls.
 const raritySelect = document.getElementById("raritySelect");
 const artworkUpload = document.getElementById("artworkUpload");
 const statusText = document.getElementById("status");
 
 
 /* =============================================
-   13. CREATE THE NUMBER DROPDOWNS
-   Adds numbers 1-10 to each menu.
+   2. CREATE NUMBER DROPDOWNS
    ============================================= */
 
 document.querySelectorAll(".number-select").forEach(select => {
@@ -488,8 +397,6 @@ document.querySelectorAll(".number-select").forEach(select => {
 
 });
 
-// Default number selections.
-
 document.getElementById("topNumber").value = "1";
 document.getElementById("rightNumber").value = "2";
 document.getElementById("bottomNumber").value = "3";
@@ -497,31 +404,23 @@ document.getElementById("leftNumber").value = "4";
 
 
 /* =============================================
-   14. READ THE SELECTED NUMBERS
-   Returns the current selection for each side.
+   3. READ SELECTED NUMBERS
    ============================================= */
 
 function getSelectedNumbers() {
 
     return {
-
         top: document.getElementById("topNumber").value,
-
         right: document.getElementById("rightNumber").value,
-
         bottom: document.getElementById("bottomNumber").value,
-
         left: document.getElementById("leftNumber").value
-
     };
 
 }
 
 
 /* =============================================
-   15. LOAD INDIVIDUAL IMAGES
-   Returns the image once it has loaded.
-   Missing optional images are skipped.
+   4. LOAD INDIVIDUAL IMAGES
    ============================================= */
 
 function loadImage(path) {
@@ -542,60 +441,57 @@ function loadImage(path) {
 
 
 /* =============================================
-   16. BUILD THE ASSET LIST
-   Creates paths for all backgrounds, frames,
-   effects and possible number images.
+   5. BUILD ASSET LIST
+   All folder names are lowercase.
    ============================================= */
 
 function buildAssetPaths() {
 
     const paths = [];
 
-    // Background images.
-
     for (const colour of COLOURS) {
 
-        paths.push(`background/${colour.toLowerCase()}.png`);
+        const colourFolder = colour.toLowerCase();
+
+        paths.push(`background/${colourFolder}.png`);
 
     }
 
-    // All rarity frames.
-
     for (const colour of COLOURS) {
+
+        const colourFolder = colour.toLowerCase();
 
         for (const rarity of RARITIES) {
 
-            paths.push(`frames/${colour.toLowerCase()}/${rarity}.png`);
+            paths.push(`frames/${colourFolder}/${rarity}.png`);
 
         }
 
     }
 
-    // Standard rarity effects.
-
     for (const colour of COLOURS) {
+
+        const colourFolder = colour.toLowerCase();
 
         for (const rarity of RARITIES) {
 
-            paths.push(`effects/${rarity}_${colour.toLowerCase()}.png`);
+            paths.push(`effects/${rarity}_${colourFolder}.png`);
 
         }
 
     }
 
-    // Special and Player overlays.
-
     for (const colour of COLOURS) {
 
-        paths.push(`frames/${colour.toLowerCase()}/special-lines.png`);
-        paths.push(`frames/${colour.toLowerCase()}/player-lightning.png`);
-		paths.push(`frames/${colour.toLowerCase()}/player-lines.png`);
-		paths.push(`frames/${colour.toLowerCase()}/SE-lightning.png`);
-		paths.push(`frames/${colour.toLowerCase()}/rainbow-lightning.png`);
+        const colourFolder = colour.toLowerCase();
+
+        paths.push(`frames/${colourFolder}/special-lines.png`);
+        paths.push(`frames/${colourFolder}/player-lightning.png`);
+        paths.push(`frames/${colourFolder}/player-lines.png`);
+        paths.push(`frames/${colourFolder}/SE-lightning.png`);
+        paths.push(`frames/${colourFolder}/rainbow-lightning.png`);
 
     }
-
-    // Number images 1-10 for each position.
 
     for (const side of SIDES) {
 
@@ -613,9 +509,7 @@ function buildAssetPaths() {
 
 
 /* =============================================
-   17. AUTOMATICALLY LOAD ALL ASSETS
-   Runs when the page opens.
-   No folder selection is required.
+   6. LOAD ALL ASSETS
    ============================================= */
 
 async function loadAllAssets() {
@@ -651,118 +545,118 @@ async function loadAllAssets() {
 
 
 /* =============================================
-   18. GET THE LAYERS FOR A CARD
-   Defines which images belong on each card.
+   7. GET CARD LAYERS
    ============================================= */
-
 
 function getCardLayers(colour, rarity) {
 
     const layers = [];
 
+    const colourFolder = colour.toLowerCase();
+
     // Layer 1: Background.
+
     layers.push({
-        image: assetCache.get(`background/${colour.toLowerCase()}.png`),
+        image: assetCache.get(`background/${colourFolder}.png`),
         type: "background"
     });
 
     // Layer 2: Uploaded artwork.
+
     layers.push({
         image: artworkImage,
         type: "artwork"
     });
 
     // Layer 3: Standard rarity effect.
+
     layers.push({
-        image: assetCache.get(`effects/${rarity}_${colour.toLowerCase()}.png`),
+        image: assetCache.get(`effects/${rarity}_${colourFolder}.png`),
         type: "effect"
     });
 
-    // Special cards receive their special lines.
+    // Special cards.
+
     if (rarity === "Special") {
 
         layers.push({
-            image: assetCache.get(`frames/${colour.toLowerCase()}/special-lines.png`),
+            image: assetCache.get(`frames/${colourFolder}/special-lines.png`),
             type: "effect",
             noScreen: true
         });
 
     }
 
-    // Player cards receive lightning and player lines.
+    // Player cards.
+
     if (rarity === "Player") {
 
-// Lines on top, without Screen blending.
+        // Lines on top.
+
         layers.push({
-            image: assetCache.get(`frames/${colour.toLowerCase()}/player-lines.png`),
+            image: assetCache.get(`frames/${colourFolder}/player-lines.png`),
             type: "effect",
             noScreen: true
         });
 
         // Lightning underneath.
+
         layers.push({
-            image: assetCache.get(`frames/${colour.toLowerCase()}/player-lightning.png`),
+            image: assetCache.get(`frames/${colourFolder}/player-lightning.png`),
             type: "effect"
         });
 
-
     }
 
-    // SE cards receive SE lightning and player lines.
+    // SE cards.
+
     if (rarity === "SE") {
 
-        // Lines on top, without Screen blending.
         layers.push({
-            image: assetCache.get(`frames/${colour.toLowerCase()}/player-lines.png`),
+            image: assetCache.get(`frames/${colourFolder}/player-lines.png`),
             type: "effect",
             noScreen: true
         });
 
-        // SE lightning underneath.
         layers.push({
-            image: assetCache.get(`frames/${colour.toLowerCase()}/SE-lightning.png`),
+            image: assetCache.get(`frames/${colourFolder}/SE-lightning.png`),
             type: "effect"
         });
 
-
-
     }
 
-    // Rainbow cards receive Rainbow lightning and player lines.
+    // Rainbow cards.
+
     if (rarity === "Rainbow") {
 
-		        // Lines on top, without Screen blending.
         layers.push({
-            image: assetCache.get(`frames/${colour.toLowerCase()}/player-lines.png`),
+            image: assetCache.get(`frames/${colourFolder}/player-lines.png`),
             type: "effect",
             noScreen: true
         });
 
-        // Rainbow lightning underneath.
         layers.push({
-            image: assetCache.get(`frames/${colour.toLowerCase()}/rainbow-lightning.png`),
+            image: assetCache.get(`frames/${colourFolder}/rainbow-lightning.png`),
             type: "effect"
         });
 
-
-
     }
 
-    // Layer 4: Selected rarity frame.
+    // Layer 4: Selected frame.
+
     layers.push({
-        image: assetCache.get(`frames/${colour.toLowerCase()}/${rarity}.png`),
+        image: assetCache.get(`frames/${colourFolder}/${rarity}.png`),
         type: "frame"
     });
 
     // Layer 5: Number images.
+
     const numbers = getSelectedNumbers();
 
     for (const side of SIDES) {
 
         layers.push({
-            image: assetCache.get(
-                `numbers/${side}/${numbers[side]}.png`
-            ),
+            image: assetCache.get(`numbers/${side}/${numbers[side]}.png`),
             type: "number"
         });
 
@@ -773,27 +667,26 @@ function getCardLayers(colour, rarity) {
 }
 
 
-
 /* =============================================
-   19. DRAW ONE CARD PREVIEW
-   Clears the old preview and adds the new layers.
+   8. DRAW CARD PREVIEW
    ============================================= */
-
 
 function renderCardPreview(colour) {
 
+    // FIX: Match the uppercase data-colour in the HTML.
+
     const card = document.querySelector(
-        `.card[data-colour="${colour.toLowerCase()}"]`
+        `.card[data-colour="${colour}"]`
     );
+
+    if (!card) return;
 
     const rarity = raritySelect.value;
 
     const layers = getCardLayers(colour, rarity);
 
-    // Remove previous images.
     card.innerHTML = "";
 
-    // Add each image in the order supplied by getCardLayers().
     for (const layer of layers) {
 
         if (!layer.image) continue;
@@ -805,29 +698,41 @@ function renderCardPreview(colour) {
         img.draggable = false;
 
         if (layer.type === "background") {
+
             img.className = "background-layer";
+
         }
         else if (layer.type === "artwork") {
+
             img.className = "artwork-layer";
+
         }
         else if (layer.type === "effect") {
+
             img.className = "effect-layer";
 
-            // Only lightning effects use Screen blending.
             if (layer.noScreen) {
+
                 img.style.mixBlendMode = "normal";
+
             } else {
+
                 img.style.mixBlendMode = "screen";
+
             }
+
         }
         else if (layer.type === "frame") {
+
             img.className = "frame-layer";
+
         }
         else if (layer.type === "number") {
+
             img.className = "number-layer";
+
         }
 
-        // Append in layer order.
         card.appendChild(img);
 
     }
@@ -835,10 +740,8 @@ function renderCardPreview(colour) {
 }
 
 
-
 /* =============================================
-   20. UPDATE ALL FOUR PREVIEWS
-   Called whenever a setting changes.
+   9. UPDATE ALL FOUR PREVIEWS
    ============================================= */
 
 function renderAllCards() {
@@ -853,11 +756,8 @@ function renderAllCards() {
 
 
 /* =============================================
-   21. CREATE A FINISHED CARD
-   Combines all layers into one canvas.
-   The canvas is exactly 184 x 238 pixels.
+   10. CREATE FINISHED CARD
    ============================================= */
-
 
 async function createCard(colour, rarity) {
 
@@ -870,22 +770,22 @@ async function createCard(colour, rarity) {
 
     const layers = getCardLayers(colour, rarity);
 
-    // Draw each layer in the order supplied by getCardLayers().
     for (const layer of layers) {
 
         if (!layer.image) continue;
 
-        // Save the canvas state before drawing this layer.
         ctx.save();
 
-        // Only apply Screen blending to effects that allow it.
         if (layer.type === "effect" && !layer.noScreen) {
+
             ctx.globalCompositeOperation = "screen";
+
         } else {
+
             ctx.globalCompositeOperation = "source-over";
+
         }
 
-        // Draw the layer across the full card.
         ctx.drawImage(
             layer.image,
             0,
@@ -894,7 +794,6 @@ async function createCard(colour, rarity) {
             CARD_HEIGHT
         );
 
-        // Restore the canvas state before the next layer.
         ctx.restore();
 
     }
@@ -904,10 +803,8 @@ async function createCard(colour, rarity) {
 }
 
 
-
 /* =============================================
-   22. CONVERT A CANVAS INTO A PNG
-   Used by the individual and bulk downloads.
+   11. CONVERT CANVAS TO PNG
    ============================================= */
 
 function canvasToBlob(canvas) {
@@ -934,8 +831,7 @@ function canvasToBlob(canvas) {
 
 
 /* =============================================
-   23. DOWNLOAD A FILE
-   Creates a temporary download link.
+   12. DOWNLOAD FILE
    ============================================= */
 
 function downloadBlob(blob, filename) {
@@ -945,7 +841,6 @@ function downloadBlob(blob, filename) {
     const link = document.createElement("a");
 
     link.href = url;
-
     link.download = filename;
 
     document.body.appendChild(link);
@@ -964,8 +859,7 @@ function downloadBlob(blob, filename) {
 
 
 /* =============================================
-   24. SAVE INDIVIDUAL CARDS
-   Each colour has its own Save button.
+   13. SAVE INDIVIDUAL CARDS
    ============================================= */
 
 document.querySelectorAll(".save-card").forEach(button => {
@@ -977,7 +871,6 @@ document.querySelectorAll(".save-card").forEach(button => {
         const originalText = button.textContent;
 
         button.disabled = true;
-
         button.textContent = "Saving...";
 
         try {
@@ -989,21 +882,15 @@ document.querySelectorAll(".save-card").forEach(button => {
 
             const blob = await canvasToBlob(canvas);
 
-            downloadBlob(
-                blob,
-                `${colour}-Card.png`
-            );
+            downloadBlob(blob, `${colour}-Card.png`);
 
         } catch (error) {
 
-            alert(
-                `Could not save ${colour}: ${error.message}`
-            );
+            alert(`Could not save ${colour}: ${error.message}`);
 
         } finally {
 
             button.disabled = false;
-
             button.textContent = originalText;
 
         }
@@ -1014,8 +901,7 @@ document.querySelectorAll(".save-card").forEach(button => {
 
 
 /* =============================================
-   25. EXPORT ALL FOUR CARDS
-   Creates one ZIP containing four PNG files.
+   14. EXPORT ALL FOUR CARDS
    ============================================= */
 
 document.getElementById("exportAll").addEventListener(
@@ -1025,8 +911,6 @@ document.getElementById("exportAll").addEventListener(
         const button = event.currentTarget;
 
         const originalText = button.textContent;
-
-        // Check that the ZIP library has loaded.
 
         if (typeof JSZip === "undefined") {
 
@@ -1039,14 +923,11 @@ document.getElementById("exportAll").addEventListener(
         }
 
         button.disabled = true;
-
         button.textContent = "Preparing ZIP...";
 
         try {
 
             const zip = new JSZip();
-
-            // Create one finished image for each colour.
 
             for (const colour of COLOURS) {
 
@@ -1057,36 +938,23 @@ document.getElementById("exportAll").addEventListener(
 
                 const blob = await canvasToBlob(canvas);
 
-                zip.file(
-                    `${colour}-Card.png`,
-                    blob
-                );
+                zip.file(`${colour}-Card.png`, blob);
 
             }
 
-            // Package the four images into a ZIP file.
-
             const zipBlob = await zip.generateAsync({
-
                 type: "blob"
-
             });
 
-            downloadBlob(
-                zipBlob,
-                "Four-Trading-Cards.zip"
-            );
+            downloadBlob(zipBlob, "Four-Trading-Cards.zip");
 
         } catch (error) {
 
-            alert(
-                `Could not export the cards: ${error.message}`
-            );
+            alert(`Could not export the cards: ${error.message}`);
 
         } finally {
 
             button.disabled = false;
-
             button.textContent = originalText;
 
         }
@@ -1096,32 +964,20 @@ document.getElementById("exportAll").addEventListener(
 
 
 /* =============================================
-   26. UPDATE PREVIEWS WHEN SETTINGS CHANGE
-   Rarity and number changes refresh all cards.
+   15. UPDATE PREVIEWS WHEN SETTINGS CHANGE
    ============================================= */
 
-// Rarity dropdown.
-
-raritySelect.addEventListener(
-    "change",
-    renderAllCards
-);
-
-// All four number dropdowns.
+raritySelect.addEventListener("change", renderAllCards);
 
 document.querySelectorAll(".number-select").forEach(select => {
 
-    select.addEventListener(
-        "change",
-        renderAllCards
-    );
+    select.addEventListener("change", renderAllCards);
 
 });
 
 
 /* =============================================
-   27. UPLOAD USER ARTWORK
-   The selected image is used on all four cards.
+   16. UPLOAD USER ARTWORK
    ============================================= */
 
 artworkUpload.addEventListener("change", async event => {
@@ -1130,15 +986,11 @@ artworkUpload.addEventListener("change", async event => {
 
     if (!file) return;
 
-    // Remove the previous temporary image URL.
-
     if (artworkObjectUrl) {
 
         URL.revokeObjectURL(artworkObjectUrl);
 
     }
-
-    // Create a temporary URL for the new artwork.
 
     artworkObjectUrl = URL.createObjectURL(file);
 
@@ -1152,17 +1004,13 @@ artworkUpload.addEventListener("change", async event => {
 
     }
 
-    // Refresh all four previews.
-
     renderAllCards();
 
 });
 
 
 /* =============================================
-   28. START THE CREATOR
-   Loads the assets automatically when the page
-   opens, then displays the card previews.
+   17. START THE CREATOR
    ============================================= */
 
 loadAllAssets().catch(error => {
