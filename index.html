@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Creator</title>
+<title>Card Creator</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
@@ -21,7 +21,7 @@ body {
 }
 
 main {
-    max-width: 1100px;
+    max-width: 1050px;
     margin: auto;
 }
 
@@ -29,8 +29,6 @@ h1 {
     margin-top: 0;
     margin-bottom: 25px;
     font-size: 27px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
     color: #f3f4f6;
 }
 
@@ -42,26 +40,41 @@ h2 {
     color: #e5e7eb;
 }
 
+/* MAIN TWO-COLUMN LAYOUT */
+
+.creator-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 22px;
+    align-items: start;
+}
+
 .panel {
     background: #22252e;
-    padding: 24px;
-    margin-bottom: 22px;
+    padding: 22px;
     border: 1px solid #343844;
     border-radius: 10px;
     box-shadow: 0 4px 14px rgba(0,0,0,0.15);
 }
 
-.controls {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 18px;
+/* SETTINGS */
+
+.settings-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
 label {
     display: block;
     font-weight: 600;
     font-size: 13px;
-    margin-bottom: 8px;
     color: #b8bdc9;
 }
 
@@ -81,7 +94,6 @@ select {
     background: #191c23;
     color: #e5e7eb;
     outline: none;
-    transition: border-color 0.2s, background 0.2s;
 }
 
 input:focus,
@@ -125,31 +137,46 @@ button:disabled {
     transform: none;
 }
 
-.help {
-    font-size: 13px;
-    color: #969cab;
-    line-height: 1.6;
+#status {
+    font-size: 12px;
+    color: #aab4d4;
+    line-height: 1.5;
+    margin: 0;
 }
 
-#status {
-    font-size: 13px;
-    color: #aab4d4;
-    margin-top: 14px;
-    line-height: 1.5;
+.help {
+    font-size: 12px;
+    color: #969cab;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* NUMBER OPTIONS */
+
+.number-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+/* CARD PREVIEWS */
+
+.preview-panel h2 {
+    margin-bottom: 22px;
 }
 
 .previews {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 26px;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: repeat(2, 184px);
+    justify-content: center;
+    gap: 24px;
 }
 
 .card-item {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
 }
 
 .card {
@@ -190,17 +217,55 @@ button:disabled {
 }
 
 #exportAll {
-    max-width: 260px;
+    margin-top: 24px;
+    width: 100%;
     min-height: 46px;
-    background: #536bb8;
-    border-color: #7188d8;
 }
 
-@media (max-width: 520px) {
-    body { padding: 16px 12px; }
-    .panel { padding: 17px; }
-    .previews { justify-content: center; gap: 22px; }
-    h1 { font-size: 23px; }
+/* RESPONSIVE LAYOUT */
+
+@media (max-width: 720px) {
+
+    body {
+        padding: 18px 12px;
+    }
+
+    .creator-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .settings-panel {
+        order: 1;
+    }
+
+    .preview-panel {
+        order: 2;
+    }
+
+}
+
+@media (max-width: 430px) {
+
+    .previews {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px 8px;
+    }
+
+    .card {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 184 / 238;
+    }
+
+    .card img {
+        width: 100%;
+        height: 100%;
+    }
+
+    .save-card {
+        width: 100%;
+    }
+
 }
 </style>
 </head>
@@ -211,19 +276,24 @@ button:disabled {
 
 <h1>Card Creator</h1>
 
-<section class="panel">
+<div class="creator-layout">
 
-    <h2>Card Settings</h2>
+    <!-- LEFT: SETTINGS -->
 
-    <div class="controls">
+    <section class="panel settings-panel">
 
         <div>
-            <label for="artworkUpload">Upload Artwork (184px x 238px)</label>
-            <input type="file" id="artworkUpload" accept="image/*">
+            <h2>Card Settings</h2>
+
+            <div class="control-group">
+                <label for="artworkUpload">Upload Artwork</label>
+                <input type="file" id="artworkUpload" accept="image/*">
+            </div>
         </div>
 
-        <div>
+        <div class="control-group">
             <label for="raritySelect">Card Frame</label>
+
             <select id="raritySelect">
                 <option value="Monster">Monster</option>
                 <option value="Medium">Medium Monster</option>
@@ -234,83 +304,86 @@ button:disabled {
             </select>
         </div>
 
-    </div>
+        <div>
+            <h2>Card Numbers</h2>
 
-    <div style="margin-top: 22px;">
+            <div class="number-controls">
 
-        <h2>Card Numbers</h2>
+                <div class="control-group">
+                    <label for="topNumber">Top</label>
+                    <select id="topNumber" class="number-select"></select>
+                </div>
 
-        <div class="controls">
+                <div class="control-group">
+                    <label for="rightNumber">Right</label>
+                    <select id="rightNumber" class="number-select"></select>
+                </div>
 
-            <div>
-                <label for="topNumber">Top Number</label>
-                <select id="topNumber" class="number-select"></select>
+                <div class="control-group">
+                    <label for="bottomNumber">Bottom</label>
+                    <select id="bottomNumber" class="number-select"></select>
+                </div>
+
+                <div class="control-group">
+                    <label for="leftNumber">Left</label>
+                    <select id="leftNumber" class="number-select"></select>
+                </div>
+
             </div>
-
-            <div>
-                <label for="rightNumber">Right Number</label>
-                <select id="rightNumber" class="number-select"></select>
-            </div>
-
-            <div>
-                <label for="bottomNumber">Bottom Number</label>
-                <select id="bottomNumber" class="number-select"></select>
-            </div>
-
-            <div>
-                <label for="leftNumber">Left Number</label>
-                <select id="leftNumber" class="number-select"></select>
-            </div>
-
         </div>
 
-    </div>
+        <p class="help">
+            Upload artwork and change the settings to update all four cards.
+        </p>
 
-    <p class="help">
-        Upload artwork and change the settings to update all four cards.
-    </p>
+        <p id="status">Loading card assets...</p>
 
-    <p id="status">Loading card assets...</p>
-
-</section>
-
-<section class="panel">
-
-    <h2>Card Previews</h2>
-
-    <div class="previews">
-
-        <div class="card-item">
-            <div class="card" data-colour="Blue"></div>
-            <button class="save-card" data-colour="Blue">Save Blue</button>
-        </div>
-
-        <div class="card-item">
-            <div class="card" data-colour="Red"></div>
-            <button class="save-card" data-colour="Red">Save Red</button>
-        </div>
-
-        <div class="card-item">
-            <div class="card" data-colour="Green"></div>
-            <button class="save-card" data-colour="Green">Save Green</button>
-        </div>
-
-        <div class="card-item">
-            <div class="card" data-colour="Yellow"></div>
-            <button class="save-card" data-colour="Yellow">Save Yellow</button>
-        </div>
-
-    </div>
-
-    <div style="margin-top: 22px;">
         <button id="exportAll">Export All Four Cards (ZIP)</button>
-    </div>
 
-</section>
+    </section>
+
+
+    <!-- RIGHT: CARD PREVIEWS -->
+
+    <section class="panel preview-panel">
+
+        <h2>Card Previews</h2>
+
+        <div class="previews">
+
+            <div class="card-item">
+                <div class="card" data-colour="Blue"></div>
+                <button class="save-card" data-colour="Blue">Save Blue</button>
+            </div>
+
+            <div class="card-item">
+                <div class="card" data-colour="Red"></div>
+                <button class="save-card" data-colour="Red">Save Red</button>
+            </div>
+
+            <div class="card-item">
+                <div class="card" data-colour="Green"></div>
+                <button class="save-card" data-colour="Green">Save Green</button>
+            </div>
+
+            <div class="card-item">
+                <div class="card" data-colour="Yellow"></div>
+                <button class="save-card" data-colour="Yellow">Save Yellow</button>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
 
 </main>
 
 <script>
+
+/* =============================================
+   1. CREATOR SETTINGS
+   ============================================= */
 
 const CARD_WIDTH = 184;
 const CARD_HEIGHT = 238;
@@ -339,7 +412,7 @@ const statusText = document.getElementById("status");
 
 
 /* =============================================
-   1. CREATE NUMBER DROPDOWNS
+   2. CREATE NUMBER DROPDOWNS
    ============================================= */
 
 document.querySelectorAll(".number-select").forEach(select => {
@@ -364,7 +437,7 @@ document.getElementById("leftNumber").value = "4";
 
 
 /* =============================================
-   2. READ SELECTED NUMBERS
+   3. READ SELECTED NUMBERS
    ============================================= */
 
 function getSelectedNumbers() {
@@ -380,7 +453,7 @@ function getSelectedNumbers() {
 
 
 /* =============================================
-   3. LOAD INDIVIDUAL IMAGES
+   4. LOAD INDIVIDUAL IMAGES
    ============================================= */
 
 function loadImage(path) {
@@ -400,8 +473,7 @@ function loadImage(path) {
 
 
 /* =============================================
-   4. FRAME FILENAME HELPER
-   Lowercase names, except SE.
+   5. FRAME FILENAME HELPER
    ============================================= */
 
 function getFrameFilename(rarity) {
@@ -416,7 +488,7 @@ function getFrameFilename(rarity) {
 
 
 /* =============================================
-   5. BUILD ASSET LIST
+   6. BUILD ASSET LIST
    ============================================= */
 
 function buildAssetPaths() {
@@ -430,8 +502,6 @@ function buildAssetPaths() {
         paths.push(`background/${colourFolder}.png`);
 
     }
-
-    // Frames: lowercase except SE.
 
     for (const colour of COLOURS) {
 
@@ -447,8 +517,6 @@ function buildAssetPaths() {
 
     }
 
-    // Standard effects.
-
     for (const colour of COLOURS) {
 
         const colourFolder = colour.toLowerCase();
@@ -463,8 +531,6 @@ function buildAssetPaths() {
 
     }
 
-    // Special overlays.
-
     for (const colour of COLOURS) {
 
         const colourFolder = colour.toLowerCase();
@@ -476,8 +542,6 @@ function buildAssetPaths() {
         paths.push(`frames/${colourFolder}/rainbow-lightning.png`);
 
     }
-
-    // Number images.
 
     for (const side of SIDES) {
 
@@ -495,7 +559,7 @@ function buildAssetPaths() {
 
 
 /* =============================================
-   6. LOAD ALL ASSETS
+   7. LOAD ALL ASSETS
    ============================================= */
 
 async function loadAllAssets() {
@@ -530,7 +594,7 @@ async function loadAllAssets() {
 
 
 /* =============================================
-   7. GET CARD LAYERS
+   8. GET CARD LAYERS
    ============================================= */
 
 function getCardLayers(colour, rarity) {
@@ -539,28 +603,20 @@ function getCardLayers(colour, rarity) {
 
     const colourFolder = colour.toLowerCase();
 
-    // Layer 1: Background.
-
     layers.push({
         image: assetCache.get(`background/${colourFolder}.png`),
         type: "background"
     });
-
-    // Layer 2: Artwork.
 
     layers.push({
         image: artworkImage,
         type: "artwork"
     });
 
-    // Layer 3: Standard rarity effect.
-
     layers.push({
         image: assetCache.get(`effects/${rarity}_${colourFolder}.png`),
         type: "effect"
     });
-
-    // Special lines.
 
     if (rarity === "Special") {
 
@@ -571,8 +627,6 @@ function getCardLayers(colour, rarity) {
         });
 
     }
-
-    // Player effects.
 
     if (rarity === "Player") {
 
@@ -589,8 +643,6 @@ function getCardLayers(colour, rarity) {
 
     }
 
-    // SE effects.
-
     if (rarity === "SE") {
 
         layers.push({
@@ -605,8 +657,6 @@ function getCardLayers(colour, rarity) {
         });
 
     }
-
-    // Rainbow effects.
 
     if (rarity === "Rainbow") {
 
@@ -623,16 +673,12 @@ function getCardLayers(colour, rarity) {
 
     }
 
-    // Layer 4: Selected frame.
-
     layers.push({
         image: assetCache.get(
             `frames/${colourFolder}/${getFrameFilename(rarity)}`
         ),
         type: "frame"
     });
-
-    // Layer 5: Number images.
 
     const numbers = getSelectedNumbers();
 
@@ -653,7 +699,7 @@ function getCardLayers(colour, rarity) {
 
 
 /* =============================================
-   8. DRAW CARD PREVIEW
+   9. DRAW CARD PREVIEW
    ============================================= */
 
 function renderCardPreview(colour) {
@@ -713,7 +759,7 @@ function renderCardPreview(colour) {
 
 
 /* =============================================
-   9. UPDATE ALL FOUR PREVIEWS
+   10. UPDATE ALL FOUR PREVIEWS
    ============================================= */
 
 function renderAllCards() {
@@ -728,7 +774,7 @@ function renderAllCards() {
 
 
 /* =============================================
-   10. CREATE FINISHED CARD
+   11. CREATE FINISHED CARD
    ============================================= */
 
 async function createCard(colour, rarity) {
@@ -776,7 +822,7 @@ async function createCard(colour, rarity) {
 
 
 /* =============================================
-   11. CONVERT CANVAS TO PNG
+   12. CONVERT CANVAS TO PNG
    ============================================= */
 
 function canvasToBlob(canvas) {
@@ -803,7 +849,7 @@ function canvasToBlob(canvas) {
 
 
 /* =============================================
-   12. DOWNLOAD FILE
+   13. DOWNLOAD FILE
    ============================================= */
 
 function downloadBlob(blob, filename) {
@@ -831,7 +877,7 @@ function downloadBlob(blob, filename) {
 
 
 /* =============================================
-   13. SAVE INDIVIDUAL CARDS
+   14. SAVE INDIVIDUAL CARDS
    ============================================= */
 
 document.querySelectorAll(".save-card").forEach(button => {
@@ -873,7 +919,7 @@ document.querySelectorAll(".save-card").forEach(button => {
 
 
 /* =============================================
-   14. EXPORT ALL FOUR CARDS
+   15. EXPORT ALL FOUR CARDS
    ============================================= */
 
 document.getElementById("exportAll").addEventListener(
@@ -936,7 +982,7 @@ document.getElementById("exportAll").addEventListener(
 
 
 /* =============================================
-   15. UPDATE PREVIEWS WHEN SETTINGS CHANGE
+   16. UPDATE PREVIEWS WHEN SETTINGS CHANGE
    ============================================= */
 
 raritySelect.addEventListener("change", renderAllCards);
@@ -949,7 +995,7 @@ document.querySelectorAll(".number-select").forEach(select => {
 
 
 /* =============================================
-   16. UPLOAD USER ARTWORK
+   17. UPLOAD USER ARTWORK
    ============================================= */
 
 artworkUpload.addEventListener("change", async event => {
@@ -982,7 +1028,7 @@ artworkUpload.addEventListener("change", async event => {
 
 
 /* =============================================
-   17. START THE CREATOR
+   18. START THE CREATOR
    ============================================= */
 
 loadAllAssets().catch(error => {
