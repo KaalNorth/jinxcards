@@ -555,7 +555,7 @@ function buildAssetPaths() {
 
     for (const colour of COLOURS) {
 
-        paths.push(`background/${colour}.png`);
+        paths.push(`background/${colour.toLowerCase()}.png`);
 
     }
 
@@ -577,7 +577,7 @@ function buildAssetPaths() {
 
         for (const rarity of RARITIES) {
 
-            paths.push(`effects/${rarity}_${colour}.png`);
+            paths.push(`effects/${rarity}_${colour.toLowerCase()}.png`);
 
         }
 
@@ -587,11 +587,11 @@ function buildAssetPaths() {
 
     for (const colour of COLOURS) {
 
-        paths.push(`frames/${colour}/special-lines.png`);
-        paths.push(`frames/${colour}/player-lightning.png`);
-		paths.push(`frames/${colour}/player-lines.png`);
-		paths.push(`frames/${colour}/SE-lightning.png`);
-		paths.push(`frames/${colour}/rainbow-lightning.png`);
+        paths.push(`frames/${colour.toLowerCase()}/special-lines.png`);
+        paths.push(`frames/${colour.toLowerCase()}/player-lightning.png`);
+		paths.push(`frames/${colour.toLowerCase()}/player-lines.png`);
+		paths.push(`frames/${colour.toLowerCase()}/SE-lightning.png`);
+		paths.push(`frames/${colour.toLowerCase()}/rainbow-lightning.png`);
 
     }
 
@@ -662,7 +662,7 @@ function getCardLayers(colour, rarity) {
 
     // Layer 1: Background.
     layers.push({
-        image: assetCache.get(`background/${colour}.png`),
+        image: assetCache.get(`background/${colour.toLowerCase()}.png`),
         type: "background"
     });
 
@@ -674,7 +674,7 @@ function getCardLayers(colour, rarity) {
 
     // Layer 3: Standard rarity effect.
     layers.push({
-        image: assetCache.get(`effects/${rarity}_${colour}.png`),
+        image: assetCache.get(`effects/${rarity}_${colour.toLowerCase()}.png`),
         type: "effect"
     });
 
@@ -682,7 +682,7 @@ function getCardLayers(colour, rarity) {
     if (rarity === "Special") {
 
         layers.push({
-            image: assetCache.get(`frames/${colour}/special-lines.png`),
+            image: assetCache.get(`frames/${colour.toLowerCase()}/special-lines.png`),
             type: "effect",
             noScreen: true
         });
@@ -694,14 +694,14 @@ function getCardLayers(colour, rarity) {
 
 // Lines on top, without Screen blending.
         layers.push({
-            image: assetCache.get(`frames/${colour}/player-lines.png`),
+            image: assetCache.get(`frames/${colour.toLowerCase()}/player-lines.png`),
             type: "effect",
             noScreen: true
         });
 
         // Lightning underneath.
         layers.push({
-            image: assetCache.get(`frames/${colour}/player-lightning.png`),
+            image: assetCache.get(`frames/${colour.toLowerCase()}/player-lightning.png`),
             type: "effect"
         });
 
@@ -713,14 +713,14 @@ function getCardLayers(colour, rarity) {
 
         // Lines on top, without Screen blending.
         layers.push({
-            image: assetCache.get(`frames/${colour}/player-lines.png`),
+            image: assetCache.get(`frames/${colour.toLowerCase()}/player-lines.png`),
             type: "effect",
             noScreen: true
         });
 
         // SE lightning underneath.
         layers.push({
-            image: assetCache.get(`frames/${colour}/SE-lightning.png`),
+            image: assetCache.get(`frames/${colour.toLowerCase()}/SE-lightning.png`),
             type: "effect"
         });
 
@@ -733,14 +733,14 @@ function getCardLayers(colour, rarity) {
 
 		        // Lines on top, without Screen blending.
         layers.push({
-            image: assetCache.get(`frames/${colour}/player-lines.png`),
+            image: assetCache.get(`frames/${colour.toLowerCase()}/player-lines.png`),
             type: "effect",
             noScreen: true
         });
 
         // Rainbow lightning underneath.
         layers.push({
-            image: assetCache.get(`frames/${colour}/rainbow-lightning.png`),
+            image: assetCache.get(`frames/${colour.toLowerCase()}/rainbow-lightning.png`),
             type: "effect"
         });
 
@@ -750,7 +750,7 @@ function getCardLayers(colour, rarity) {
 
     // Layer 4: Selected rarity frame.
     layers.push({
-        image: assetCache.get(`frames/${colour}/${rarity}.png`),
+        image: assetCache.get(`frames/${colour.toLowerCase()}/${rarity}.png`),
         type: "frame"
     });
 
