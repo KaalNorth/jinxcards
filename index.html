@@ -783,7 +783,7 @@ function getCardLayers(colour, rarity) {
 function renderCardPreview(colour) {
 
     const card = document.querySelector(
-        `.card[data-colour="${colour}"]`
+        `.card[data-colour="${colour.toLowerCase()}"]`
     );
 
     const rarity = raritySelect.value;
