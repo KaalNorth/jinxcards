@@ -1401,22 +1401,29 @@ function addColumn(name) {
 
 function deleteRow(index) {
 
-    if (!confirm("Delete this row?")) {
+    if (!confirm("Clear all editable details in this row?")) {
         return;
     }
 
-    rows.splice(index, 1);
+    if (!rows[index]) {
+        return;
+    }
 
+    // Clear every editable column.
+    columns.forEach(key => {
+        rows[index][key] = "";
+    });
+
+    // Keep all four directional numbers and the calculated Total.
     clearHighlights();
     save();
     renderDatabase();
 
     $("lookupResult").innerHTML = `
-        <div class="message">
-            Database updated. Search again to refresh the result.
+        <div class="message success">
+            Editable details cleared. The directional numbers and Total have been preserved.
         </div>
     `;
-
 }
 
 
