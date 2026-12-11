@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Combination Lookup</title>
+<title>Jinx Cards - Combination Lookup</title>
 
 <style>
 :root {
@@ -58,12 +59,6 @@ h2 {
     font-weight: 600;
 }
 
-.subtitle {
-    margin: 7px 0 0;
-    color: var(--muted);
-    font-size: 13px;
-}
-
 .panel {
     background: var(--panel);
     padding: 24px;
@@ -81,17 +76,12 @@ label {
     font-weight: 600;
 }
 
-input,
-select,
-textarea,
-button {
+input, select, textarea, button {
     font-family: Arial, sans-serif;
     font-size: 14px;
 }
 
-input,
-select,
-textarea {
+input, select, textarea {
     width: 100%;
     min-height: 42px;
     padding: 10px 12px;
@@ -99,16 +89,11 @@ textarea {
     border-radius: 6px;
     background: var(--input-bg);
     color: var(--text);
-    outline: none;
-    transition: border-color 0.15s, background 0.15s;
 }
 
-input:focus,
-select:focus,
-textarea:focus {
+input:focus, select:focus, textarea:focus {
     border-color: #7188d8;
-    background: #202430;
-    outline: none;
+    outline: 2px solid rgba(113,136,216,0.2);
 }
 
 button {
@@ -120,16 +105,11 @@ button {
     color: white;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.15s, transform 0.1s;
     white-space: nowrap;
 }
 
 button:hover {
     background: var(--accent-hover);
-}
-
-button:active {
-    transform: scale(0.98);
 }
 
 button.secondary {
@@ -210,7 +190,7 @@ button.small {
     font-size: 13px;
 }
 
-/* Database toolbar */
+/* DATABASE TOOLBAR */
 
 .table-toolbar {
     display: flex;
@@ -253,7 +233,7 @@ button.small {
     flex: 1;
 }
 
-/* Independent database scroll window */
+/* DATABASE SCROLL WINDOW */
 
 .table-wrap {
     display: block;
@@ -265,6 +245,7 @@ button.small {
     border: 1px solid #414653;
     border-radius: 7px;
     background: #191c23;
+    scroll-behavior: auto;
 }
 
 table {
@@ -273,8 +254,7 @@ table {
     border-collapse: collapse;
 }
 
-th,
-td {
+th, td {
     padding: 9px 10px;
     border-bottom: 1px solid #343844;
     text-align: left;
@@ -323,6 +303,13 @@ tbody tr:hover {
     text-align: center;
 }
 
+.fixed-value {
+    display: block;
+    min-width: 55px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
 .data-table input {
     display: block;
     min-width: 76px;
@@ -334,29 +321,19 @@ tbody tr:hover {
     color: var(--text);
 }
 
-.data-table input:hover {
-    border-color: #414653;
-    background: #191c23;
-}
-
+.data-table input:hover,
 .data-table input:focus {
-    border-color: #7188d8;
+    border-color: #536bb8;
     background: #191c23;
 }
 
-.data-table .fixed-number {
-    min-width: 55px;
+.empty {
+    padding: 25px;
+    color: var(--muted);
     text-align: center;
 }
 
-.fixed-value {
-    display: block;
-    min-width: 55px;
-    text-align: center;
-    font-variant-numeric: tabular-nums;
-}
-
-/* Highlight rows found by the search */
+/* SEARCH HIGHLIGHT */
 
 .data-table tbody tr.search-highlight,
 .data-table tbody tr.search-highlight td {
@@ -367,24 +344,12 @@ tbody tr:hover {
     box-shadow: inset 4px 0 #8da5ff;
 }
 
-.data-table .computed {
-    background: rgba(83,107,184,0.10);
-    color: #c4d0fa;
-    font-weight: 700;
-    text-align: center;
+.data-table tbody tr.search-highlight:focus {
+    outline: 2px solid #8da5ff;
+    outline-offset: -2px;
 }
 
-.data-table td:last-child {
-    text-align: center;
-}
-
-.empty {
-    padding: 25px;
-    color: var(--muted);
-    text-align: center;
-}
-
-/* Search result table */
+/* SEARCH RESULTS */
 
 .result-table-wrap {
     width: 100%;
@@ -421,7 +386,7 @@ tbody tr:hover {
     background: #191c23;
 }
 
-/* Paste import */
+/* PASTE IMPORT */
 
 details {
     margin-top: 18px;
@@ -450,7 +415,7 @@ summary {
     margin-left: 10px;
 }
 
-/* Responsive layout */
+/* RESPONSIVE */
 
 @media (max-width: 760px) {
     body {
@@ -611,7 +576,7 @@ summary {
 
     <!-- DATABASE TABLE -->
 
-    <div class="table-wrap">
+    <div class="table-wrap" id="databaseWindow">
 
         <table class="data-table">
 
@@ -727,8 +692,7 @@ const sampleRows = [
 
 let columns = ["Name", "Deck", "Set"];
 let rows = [];
-
-let lastSearch = null;
+let highlightedRows = [];
 
 const $ = id => document.getElementById(id);
 
@@ -856,7 +820,7 @@ function load() {
 
     } catch (error) {
 
-        // Use starter data if saved data cannot be loaded.
+        // Start with the sample data if saved data cannot be loaded.
 
     }
 
@@ -901,15 +865,80 @@ function allColumnNames() {
 
 
 /* --------------------------------------------------
+   CLEAR SEARCH HIGHLIGHTS
+-------------------------------------------------- */
+
+function clearHighlights() {
+
+    highlightedRows = [];
+
+    document.querySelectorAll(
+        "#databaseBody tr.search-highlight"
+    ).forEach(row => {
+        row.classList.remove("search-highlight");
+    });
+
+}
+
+
+/* --------------------------------------------------
+   SCROLL DATABASE TO A MATCH
+-------------------------------------------------- */
+
+function focusDatabaseMatch(rowIndex) {
+
+    const databaseWindow = $("databaseWindow");
+    const matchingRow = $("database-row-" + rowIndex);
+
+    if (!databaseWindow || !matchingRow) {
+        return;
+    }
+
+    // Wait until the browser has completed the table layout.
+
+    requestAnimationFrame(() => {
+
+        const rowRect = matchingRow.getBoundingClientRect();
+        const windowRect = databaseWindow.getBoundingClientRect();
+
+        // Calculate the row's position inside the scrollable window.
+
+        const rowPosition =
+            databaseWindow.scrollTop +
+            rowRect.top -
+            windowRect.top;
+
+        // Centre the matching row vertically.
+
+        const centredPosition =
+            rowPosition -
+            (databaseWindow.clientHeight - matchingRow.offsetHeight) / 2;
+
+        // Scroll the database window itself, not the whole page.
+
+        databaseWindow.scrollTo({
+            top: Math.max(0, centredPosition),
+            behavior: "smooth"
+        });
+
+        // Give the matching row keyboard focus without moving the page.
+
+        matchingRow.focus({
+            preventScroll: true
+        });
+
+    });
+
+}
+
+
+/* --------------------------------------------------
    RENDER DATABASE
 -------------------------------------------------- */
 
 function renderDatabase() {
 
     const headers = allColumnNames();
-
-
-    // Table headings
 
     $("databaseHead").innerHTML = `
         <tr>
@@ -929,7 +958,6 @@ function renderDatabase() {
                             `
                             : ""
                     }
-
                 </th>
             `).join("")}
 
@@ -938,16 +966,11 @@ function renderDatabase() {
     `;
 
 
-    // Empty database
-
     if (!rows.length) {
 
         $("databaseBody").innerHTML = `
             <tr>
-                <td
-                    class="empty"
-                    colspan="${headers.length + 1}"
-                >
+                <td class="empty" colspan="${headers.length + 1}">
                     No entries yet. Select Add row or import a table.
                 </td>
             </tr>
@@ -955,11 +978,13 @@ function renderDatabase() {
 
     } else {
 
-
-        // Database rows
-
         $("databaseBody").innerHTML = rows.map(
             (row, rowIndex) => {
+
+                const highlightClass =
+                    highlightedRows.includes(rowIndex)
+                        ? "search-highlight"
+                        : "";
 
                 // Directional numbers are plain text and cannot be edited.
 
@@ -997,7 +1022,11 @@ function renderDatabase() {
 
 
                 return `
-                     <tr id="database-row-${rowIndex}" tabindex="-1">
+                    <tr
+                        id="database-row-${rowIndex}"
+                        class="${highlightClass}"
+                        tabindex="-1"
+                    >
                         ${numberCells}
                         ${totalCell}
                         ${extraCells}
@@ -1049,7 +1078,6 @@ function showLookupResult(matches, query) {
 
 
     const headers = allColumnNames();
-
 
     result.innerHTML = `
 
@@ -1124,6 +1152,8 @@ function showLookupResult(matches, query) {
 
 function search() {
 
+    clearHighlights();
+
     const query = LOOKUP_FIELDS.map(
         key => Number($("lookup" + key).value)
     );
@@ -1163,65 +1193,18 @@ function search() {
         );
 
 
-    lastSearch = query;
-
-    // Display the search results.
+    highlightedRows = matches.map(match => match.index);
 
     showLookupResult(matches, query);
 
+    // Re-render the database with matching rows highlighted.
 
-    // Remove highlights from any previous search.
+    renderDatabase();
 
-    document.querySelectorAll(".data-table tbody tr.search-highlight")
-        .forEach(row => {
-            row.classList.remove("search-highlight");
-        });
+    // Scroll the internal database window to the first match.
 
-
-   // Highlight every match in the database.
-
-if (matches.length > 0) {
-
-    // Highlight all matching rows.
-
-    matches.forEach(({index}) => {
-
-        const databaseRow = $("database-row-" + index);
-
-        if (databaseRow) {
-            databaseRow.classList.add("search-highlight");
-        }
-
-    });
-
-
-    // Force the database window to the first matching row.
-
-    const firstMatch = $("database-row-" + matches[0].index);
-    const databaseWindow = document.querySelector(".table-wrap");
-
-    if (firstMatch && databaseWindow) {
-
-        const rowRect = firstMatch.getBoundingClientRect();
-        const windowRect = databaseWindow.getBoundingClientRect();
-
-        const rowPosition =
-            databaseWindow.scrollTop +
-            rowRect.top -
-            windowRect.top;
-
-        const centredPosition =
-            rowPosition -
-            (databaseWindow.clientHeight - firstMatch.offsetHeight) / 2;
-
-        // Set the scroll position immediately.
-
-        databaseWindow.scrollTop = Math.max(0, centredPosition);
-
-        // Give the matching row focus without scrolling the page.
-
-        firstMatch.focus({preventScroll: true});
-
+    if (matches.length) {
+        focusDatabaseMatch(matches[0].index);
     }
 
 }
@@ -1234,7 +1217,6 @@ if (matches.length > 0) {
 function addRow() {
 
     const row = {};
-
 
     // Ask for the four directional numbers once.
     // They are locked after the row has been created.
@@ -1277,15 +1259,13 @@ function addRow() {
     }
 
 
-    // Create empty editable fields.
-
     columns.forEach(key => {
         row[key] = "";
     });
 
-
     rows.push(row);
 
+    clearHighlights();
     save();
     renderDatabase();
 
@@ -1309,12 +1289,9 @@ function addColumn(name) {
     const cleanName = name.trim();
 
     if (!cleanName) {
-
         alert("Enter a column title.");
-        return;
-
+        return false;
     }
-
 
     if (
         allColumnNames().some(
@@ -1324,10 +1301,9 @@ function addColumn(name) {
     ) {
 
         alert("A column with that title already exists.");
-        return;
+        return false;
 
     }
-
 
     columns.push(cleanName);
 
@@ -1337,6 +1313,8 @@ function addColumn(name) {
 
     save();
     renderDatabase();
+
+    return true;
 
 }
 
@@ -1353,6 +1331,7 @@ function deleteRow(index) {
 
     rows.splice(index, 1);
 
+    clearHighlights();
     save();
     renderDatabase();
 
@@ -1421,14 +1400,12 @@ function exportJson() {
     );
 
     const url = URL.createObjectURL(blob);
-
     const link = document.createElement("a");
 
     link.href = url;
     link.download = "combination-database.json";
 
     document.body.appendChild(link);
-
     link.click();
     link.remove();
 
@@ -1488,14 +1465,12 @@ function exportCsv() {
     );
 
     const url = URL.createObjectURL(blob);
-
     const link = document.createElement("a");
 
     link.href = url;
     link.download = "combination-database.csv";
 
     document.body.appendChild(link);
-
     link.click();
     link.remove();
 
@@ -1560,6 +1535,7 @@ function importObject(data) {
     columns = importedColumns;
     rows = importedRows;
 
+    clearHighlights();
     save();
     renderDatabase();
 
@@ -1652,14 +1628,14 @@ function importPastedTable() {
 
         extras.some(
             h =>
-                required.some(
+                FIXED_COLUMNS.some(
                     k => k.toLowerCase() === h.toLowerCase()
                 )
         )
     ) {
 
         $("pasteStatus").textContent =
-            "Column headings must be unique.";
+            "Column headings must be unique and cannot duplicate fixed columns.";
 
         return;
 
@@ -1726,6 +1702,7 @@ function importPastedTable() {
     columns = extras;
     rows = importedRows;
 
+    clearHighlights();
     save();
     renderDatabase();
 
@@ -1742,7 +1719,7 @@ function importPastedTable() {
 
 
 /* --------------------------------------------------
-   EVENT LISTENERS
+   SEARCH AND CLEAR BUTTONS
 -------------------------------------------------- */
 
 $("searchBtn").addEventListener(
@@ -1759,12 +1736,7 @@ $("clearBtn").addEventListener(
             $("lookup" + key).value = "";
         });
 
-        lastSearch = null;
-
-        document.querySelectorAll(".data-table tbody tr.search-highlight")
-            .forEach(row => {
-                row.classList.remove("search-highlight");
-            });
+        clearHighlights();
 
         $("lookupResult").innerHTML = `
             <div class="message">
@@ -1772,9 +1744,15 @@ $("clearBtn").addEventListener(
             </div>
         `;
 
+        renderDatabase();
+
     }
 );
 
+
+/* --------------------------------------------------
+   ADD ROW BUTTON
+-------------------------------------------------- */
 
 $("addRowBtn").addEventListener(
     "click",
@@ -1782,12 +1760,15 @@ $("addRowBtn").addEventListener(
 );
 
 
+/* --------------------------------------------------
+   ADD COLUMN BUTTONS
+-------------------------------------------------- */
+
 $("addColumnBtn").addEventListener(
     "click",
     () => {
 
         $("columnDialog").classList.add("open");
-
         $("newColumnName").focus();
 
     }
@@ -1799,7 +1780,6 @@ $("cancelColumnBtn").addEventListener(
     () => {
 
         $("columnDialog").classList.remove("open");
-
         $("newColumnName").value = "";
 
     }
@@ -1810,13 +1790,16 @@ $("confirmColumnBtn").addEventListener(
     "click",
     () => {
 
-        addColumn(
+        const added = addColumn(
             $("newColumnName").value
         );
 
-        $("newColumnName").value = "";
+        if (added) {
 
-        $("columnDialog").classList.remove("open");
+            $("newColumnName").value = "";
+            $("columnDialog").classList.remove("open");
+
+        }
 
     }
 );
@@ -1863,11 +1846,9 @@ $("databaseBody").addEventListener(
             return;
         }
 
-
         if (!rows[rowIndex]) {
             return;
         }
-
 
         rows[rowIndex][field] = input.value;
 
@@ -1941,12 +1922,11 @@ $("lookupResult").addEventListener(
         const field = input.dataset.resultField;
 
 
-        // Directional values are never editable.
+        // Directional values and Total are never editable.
 
         if (!columns.includes(field)) {
             return;
         }
-
 
         if (!rows[rowIndex]) {
             return;
@@ -1957,9 +1937,25 @@ $("lookupResult").addEventListener(
 
         save();
 
-        // Update the database display as well.
+        // Re-render the database but retain the search highlight.
 
         renderDatabase();
+
+        // Keep the matching database row in view.
+
+        if (highlightedRows.includes(rowIndex)) {
+            focusDatabaseMatch(rowIndex);
+        }
+
+        // Update the visible search result with the saved value.
+
+        const matchingInput = $("lookupResult").querySelector(
+            `input[data-result-row="${rowIndex}"][data-result-field="${CSS.escape(field)}"]`
+        );
+
+        if (matchingInput) {
+            matchingInput.value = input.value;
+        }
 
     }
 );
