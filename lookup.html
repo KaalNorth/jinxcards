@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jinx Cards - Combination Lookup</title>
+<title>Combination Lookup</title>
 
 <style>
 :root {
@@ -47,7 +47,6 @@ h1 {
     margin: 0;
     color: #f3f4f6;
     font-size: 27px;
-    font-weight: 700;
     letter-spacing: 0.5px;
 }
 
@@ -233,59 +232,63 @@ button.small {
     flex: 1;
 }
 
-/* DATABASE SCROLL WINDOW */
+/* DATABASE WINDOW */
 
 .table-wrap {
     display: block;
     width: 100%;
-    height: min(52vh, 520px);
+    height: min(55vh, 540px);
     min-height: 220px;
     overflow: auto;
     overscroll-behavior: contain;
     border: 1px solid #414653;
     border-radius: 7px;
     background: #191c23;
-    scroll-behavior: auto;
+    position: relative;
 }
 
 table {
     width: 100%;
     min-width: 900px;
     border-collapse: collapse;
+    table-layout: auto;
 }
 
 th, td {
-    padding: 9px 10px;
+    padding: 6px 10px;
     border-bottom: 1px solid #343844;
     text-align: left;
     vertical-align: middle;
+    white-space: nowrap;
 }
 
 th {
     position: sticky;
     top: 0;
     z-index: 3;
+    height: 39px;
     background: #292d38;
     color: #c3c9d6;
     font-size: 12px;
     font-weight: 600;
-    white-space: nowrap;
 }
 
 td {
+    height: 42px;
     color: #e0e3ea;
     font-size: 13px;
 }
 
-tbody tr {
+tbody tr.data-row {
+    height: 42px;
     background: #22252e;
 }
 
-tbody tr:nth-child(even) {
+tbody tr.data-row:nth-child(even) {
     background: #252832;
 }
 
-tbody tr:hover {
+tbody tr.data-row:hover {
     background: #2d3240;
 }
 
@@ -303,50 +306,58 @@ tbody tr:hover {
     text-align: center;
 }
 
-.fixed-value {
+.cell-value {
     display: block;
-    min-width: 55px;
-    text-align: center;
-    font-variant-numeric: tabular-nums;
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: text;
 }
 
-.data-table input {
-    display: block;
-    min-width: 76px;
-    min-height: 34px;
-    padding: 6px 7px;
-    border: 1px solid transparent;
+.cell-value:hover {
+    color: #b8c8ff;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+}
+
+.cell-editor {
+    width: 100%;
+    min-width: 80px;
+    min-height: 29px;
+    height: 29px;
+    padding: 4px 7px;
+    border: 1px solid #7188d8;
     border-radius: 4px;
-    background: transparent;
-    color: var(--text);
+    background: #191c23;
+    color: white;
+    outline: none;
 }
 
-.data-table input:hover,
-.data-table input:focus {
-    border-color: #536bb8;
-    background: #191c23;
+.spacer-row td {
+    padding: 0 !important;
+    border: 0 !important;
+    line-height: 0 !important;
+    font-size: 0 !important;
+}
+
+.search-highlight,
+.search-highlight td {
+    background: #38476f !important;
+}
+
+.search-highlight {
+    box-shadow: inset 4px 0 #8da5ff;
+}
+
+.data-row:focus {
+    outline: 2px solid #8da5ff;
+    outline-offset: -2px;
 }
 
 .empty {
     padding: 25px;
     color: var(--muted);
     text-align: center;
-}
-
-/* SEARCH HIGHLIGHT */
-
-.data-table tbody tr.search-highlight,
-.data-table tbody tr.search-highlight td {
-    background: #38476f !important;
-}
-
-.data-table tbody tr.search-highlight {
-    box-shadow: inset 4px 0 #8da5ff;
-}
-
-.data-table tbody tr.search-highlight:focus {
-    outline: 2px solid #8da5ff;
-    outline-offset: -2px;
 }
 
 /* SEARCH RESULTS */
@@ -363,30 +374,21 @@ tbody tr:hover {
     min-width: 900px;
 }
 
-.result-table-wrap th,
-.result-table-wrap td {
-    white-space: nowrap;
-}
-
 .result-table-wrap th {
     position: static;
 }
 
-.result-table-wrap input {
-    min-width: 90px;
-    min-height: 34px;
-    padding: 6px 7px;
-    border: 1px solid transparent;
-    background: transparent;
+.result-table-wrap td {
+    height: 38px;
 }
 
-.result-table-wrap input:hover,
-.result-table-wrap input:focus {
-    border-color: #536bb8;
-    background: #191c23;
+.result-table-wrap .cell-value {
+    max-width: 220px;
 }
 
-/* PASTE IMPORT */
+.result-count {
+    margin-bottom: 10px;
+}
 
 details {
     margin-top: 18px;
@@ -414,8 +416,6 @@ summary {
     display: inline-block;
     margin-left: 10px;
 }
-
-/* RESPONSIVE */
 
 @media (max-width: 760px) {
     body {
@@ -478,11 +478,7 @@ summary {
 
 <div class="app">
 
-<header>
-    <h1>Combination Lookup</h1>
-</header>
-
-<!-- LOOKUP PANEL -->
+<!-- LOOKUP -->
 
 <section class="panel">
 
@@ -538,7 +534,7 @@ summary {
     </div>
 
     <p class="help">
-        Directional numbers require all four values when used.
+        Directional searches require all four numbers.
         Text searches can be used individually or together.
         Text searches find entries containing the text entered.
     </p>
@@ -552,7 +548,7 @@ summary {
 </section>
 
 
-<!-- DATABASE PANEL -->
+<!-- DATABASE -->
 
 <section class="panel">
 
@@ -577,8 +573,6 @@ summary {
     </div>
 
 
-    <!-- ADD COLUMN AREA -->
-
     <div id="columnDialog" class="column-dialog">
 
         <div>
@@ -596,8 +590,6 @@ summary {
     </div>
 
 
-    <!-- DATABASE TABLE -->
-
     <div class="table-wrap" id="databaseWindow">
 
         <table class="data-table">
@@ -611,15 +603,12 @@ summary {
     </div>
 
     <p class="help">
-        Top, Right, Bottom and Left are locked.
-        Total is calculated automatically.
-        Level, Name, Deck and Element are permanent columns.
-        Their contents and any custom columns can be edited.
-        Changes are saved in this browser as you work.
+        Click any editable cell to change its contents.
+        Press Enter or click outside the cell to save.
+        Top, Right, Bottom, Left and Total are locked.
+        Delete clears editable details but preserves the row.
     </p>
 
-
-    <!-- GOOGLE DOCS IMPORT -->
 
     <details>
 
@@ -628,9 +617,9 @@ summary {
         <p class="help">
             Copy cells from your Google Docs table and paste them below.
             The first four columns must be Top, Right, Bottom and Left.
-            Level, Name, Deck and Element are also recognised.
-            Any other headings become additional custom columns.
-            Existing data will be replaced by the pasted table.
+            Level, Name, Deck and Element are recognised.
+            Other headings become additional columns.
+            Importing replaces the current database.
         </p>
 
         <textarea
@@ -650,8 +639,8 @@ summary {
 </section>
 
 <p class="help">
-    Your data stays in this browser on this device.
-    Use Export JSON regularly to keep a backup or move the database to another device.
+    Your data is saved in this browser on this device.
+    Export JSON regularly to keep a backup or move the database.
 </p>
 
 </div>
@@ -671,9 +660,9 @@ summary {
 "use strict";
 
 
-/* --------------------------------------------------
+/* ================================================
    SETTINGS
--------------------------------------------------- */
+================================================ */
 
 const STORAGE_KEY = "combinationLookupDatabase_v1";
 
@@ -701,10 +690,19 @@ const DEFAULT_COLUMNS = [
     ...REQUIRED_DATA_COLUMNS
 ];
 
+/*
+   Virtual scrolling settings.
 
-/* --------------------------------------------------
+   Only visible rows plus this buffer are rendered.
+*/
+const ROW_HEIGHT = 42;
+const BUFFER_ROWS = 8;
+const MAX_SEARCH_RESULTS = 100;
+
+
+/* ================================================
    STARTER DATA
--------------------------------------------------- */
+================================================ */
 
 const sampleRows = [
     {Top:1, Right:1, Bottom:1, Left:7},
@@ -719,34 +717,45 @@ const sampleRows = [
 ];
 
 
-/* --------------------------------------------------
-   DATABASE VARIABLES
--------------------------------------------------- */
-
-let columns = [...DEFAULT_COLUMNS];
-let rows = [];
-let highlightedRows = [];
+/* ================================================
+   VARIABLES
+================================================ */
 
 const $ = id => document.getElementById(id);
 
+let columns = [...DEFAULT_COLUMNS];
+let rows = [];
 
-/* --------------------------------------------------
+let highlightedRows = [];
+let activeSearchMatches = [];
+
+let renderScheduled = false;
+let editingCell = null;
+
+
+/* ================================================
    HTML ESCAPING
--------------------------------------------------- */
+================================================ */
 
-const escapeHtml = value =>
-    String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[char]);
+function escapeHtml(value) {
+
+    return String(value ?? "").replace(
+        /[&<>"']/g,
+        char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]
+    );
+
+}
 
 
-/* --------------------------------------------------
+/* ================================================
    TOTAL CALCULATION
--------------------------------------------------- */
+================================================ */
 
 function totalFor(row) {
 
@@ -758,9 +767,9 @@ function totalFor(row) {
 }
 
 
-/* --------------------------------------------------
+/* ================================================
    NORMALISE ROW
--------------------------------------------------- */
+================================================ */
 
 function normalizeRow(source) {
 
@@ -779,24 +788,18 @@ function normalizeRow(source) {
 
     });
 
-    REQUIRED_DATA_COLUMNS.forEach(key => {
+    columns.forEach(key => {
         row[key] = source[key] ?? "";
     });
-
-    columns
-        .filter(key => !REQUIRED_DATA_COLUMNS.includes(key))
-        .forEach(key => {
-            row[key] = source[key] ?? "";
-        });
 
     return row;
 
 }
 
 
-/* --------------------------------------------------
+/* ================================================
    SAVE DATABASE
--------------------------------------------------- */
+================================================ */
 
 function save() {
 
@@ -812,21 +815,23 @@ function save() {
         );
 
         $("rowCount").textContent =
-            `${rows.length} ${rows.length === 1 ? "entry" : "entries"} · Saved`;
+            `${rows.length.toLocaleString()} entries · Saved`;
 
     } catch (error) {
 
         $("rowCount").textContent =
             "Could not save — export a backup";
 
+        console.error("Database save failed:", error);
+
     }
 
 }
 
 
-/* --------------------------------------------------
+/* ================================================
    LOAD DATABASE
--------------------------------------------------- */
+================================================ */
 
 function load() {
 
@@ -842,16 +847,33 @@ function load() {
             Array.isArray(stored.columns)
         ) {
 
-            columns = [
-                ...DEFAULT_COLUMNS,
-                ...stored.columns.filter(
-                    c =>
-                        typeof c === "string" &&
-                        c.trim() &&
-                        !FIXED_COLUMNS.includes(c) &&
-                        !DEFAULT_COLUMNS.includes(c)
-                )
-            ];
+            /*
+               Preserve older custom columns such as Set.
+               Add the new permanent columns without losing data.
+            */
+
+            const existingColumns = stored.columns.filter(
+                c =>
+                    typeof c === "string" &&
+                    c.trim() &&
+                    !LOOKUP_FIELDS.includes(c) &&
+                    c !== "Total"
+            );
+
+            columns = [...DEFAULT_COLUMNS];
+
+            existingColumns.forEach(name => {
+
+                if (
+                    !columns.some(
+                        existing =>
+                            existing.toLowerCase() === name.toLowerCase()
+                    )
+                ) {
+                    columns.push(name);
+                }
+
+            });
 
             rows = stored.rows.map(source =>
                 normalizeRow(source)
@@ -863,7 +885,7 @@ function load() {
 
     } catch (error) {
 
-        // Use starter data if saved data cannot be loaded.
+        console.warn("Could not load saved database:", error);
 
     }
 
@@ -873,9 +895,9 @@ function load() {
 }
 
 
-/* --------------------------------------------------
+/* ================================================
    LOOKUP SELECT MENUS
--------------------------------------------------- */
+================================================ */
 
 function initLookupSelects() {
 
@@ -897,9 +919,9 @@ function initLookupSelects() {
 }
 
 
-/* --------------------------------------------------
-   ALL COLUMN NAMES
--------------------------------------------------- */
+/* ================================================
+   COLUMN NAMES
+================================================ */
 
 function allColumnNames() {
 
@@ -912,76 +934,57 @@ function allColumnNames() {
 }
 
 
-/* --------------------------------------------------
-   CLEAR SEARCH HIGHLIGHTS
--------------------------------------------------- */
+/* ================================================
+   VIRTUAL ROW RANGE
+================================================ */
 
-function clearHighlights() {
+function getVisibleRange() {
 
-    highlightedRows = [];
+    const windowElement = $("databaseWindow");
 
-    document.querySelectorAll(
-        "#databaseBody tr.search-highlight"
-    ).forEach(row => {
-        row.classList.remove("search-highlight");
-    });
+    const viewportHeight = windowElement.clientHeight;
+    const scrollTop = windowElement.scrollTop;
 
-}
+    const visibleCount =
+        Math.ceil(viewportHeight / ROW_HEIGHT);
 
+    let start = Math.floor(scrollTop / ROW_HEIGHT);
 
-/* --------------------------------------------------
-   SCROLL DATABASE TO A MATCH
--------------------------------------------------- */
+    start = Math.max(
+        0,
+        start - BUFFER_ROWS
+    );
 
-function focusDatabaseMatch(rowIndex) {
+    let end =
+        start +
+        visibleCount +
+        BUFFER_ROWS * 2;
 
-    const databaseWindow = $("databaseWindow");
-    const matchingRow = $("database-row-" + rowIndex);
+    end = Math.min(rows.length, end);
 
-    if (!databaseWindow || !matchingRow) {
-        return;
-    }
-
-    requestAnimationFrame(() => {
-
-        const rowRect = matchingRow.getBoundingClientRect();
-        const windowRect = databaseWindow.getBoundingClientRect();
-
-        const rowPosition =
-            databaseWindow.scrollTop +
-            rowRect.top -
-            windowRect.top;
-
-        const centredPosition =
-            rowPosition -
-            (databaseWindow.clientHeight - matchingRow.offsetHeight) / 2;
-
-        databaseWindow.scrollTo({
-            top: Math.max(0, centredPosition),
-            behavior: "smooth"
-        });
-
-        matchingRow.focus({
-            preventScroll: true
-        });
-
-    });
+    return {
+        start,
+        end
+    };
 
 }
 
 
-/* --------------------------------------------------
-   RENDER DATABASE
--------------------------------------------------- */
+/* ================================================
+   DATABASE HEADER
+================================================ */
 
-function renderDatabase() {
+function renderDatabaseHeader() {
 
     const headers = allColumnNames();
 
     $("databaseHead").innerHTML = `
         <tr>
+
             ${headers.map((name, index) => `
+
                 <th>
+
                     ${escapeHtml(name)}
 
                     ${
@@ -996,96 +999,294 @@ function renderDatabase() {
                             `
                             : ""
                     }
+
                 </th>
+
             `).join("")}
 
             <th>Actions</th>
+
         </tr>
     `;
 
+}
+
+
+/* ================================================
+   DATABASE ROW HTML
+================================================ */
+
+function renderRow(rowIndex) {
+
+    const row = rows[rowIndex];
+
+    const highlightClass =
+        highlightedRows.includes(rowIndex)
+            ? "search-highlight"
+            : "";
+
+    const numberCells = LOOKUP_FIELDS.map(key => `
+
+        <td class="number-cell">
+            ${escapeHtml(row[key])}
+        </td>
+
+    `).join("");
+
+
+    const totalCell = `
+
+        <td class="total-cell">
+            ${totalFor(row)}
+        </td>
+
+    `;
+
+
+    const editableCells = columns.map(key => `
+
+        <td
+            data-edit-row="${rowIndex}"
+            data-edit-field="${escapeHtml(key)}"
+            title="Click to edit"
+        >
+            <span class="cell-value">
+                ${escapeHtml(row[key])}
+            </span>
+        </td>
+
+    `).join("");
+
+
+    return `
+
+        <tr
+            id="database-row-${rowIndex}"
+            class="data-row ${highlightClass}"
+            data-row-index="${rowIndex}"
+            tabindex="-1"
+        >
+
+            ${numberCells}
+
+            ${totalCell}
+
+            ${editableCells}
+
+            <td>
+
+                <button
+                    class="small danger"
+                    type="button"
+                    data-clear-row="${rowIndex}"
+                >
+                    Delete
+                </button>
+
+            </td>
+
+        </tr>
+
+    `;
+
+}
+
+
+/* ================================================
+   RENDER DATABASE
+================================================ */
+
+function renderDatabase() {
+
+    renderDatabaseHeader();
+
+    const body = $("databaseBody");
 
     if (!rows.length) {
 
-        $("databaseBody").innerHTML = `
+        body.innerHTML = `
             <tr>
-                <td class="empty" colspan="${headers.length + 1}">
+                <td
+                    class="empty"
+                    colspan="${allColumnNames().length + 1}"
+                >
                     No entries yet. Select Add row or import a table.
                 </td>
             </tr>
         `;
 
-    } else {
+        $("rowCount").textContent = "0 entries · Saved";
 
-        $("databaseBody").innerHTML = rows.map(
-            (row, rowIndex) => {
-
-                const highlightClass =
-                    highlightedRows.includes(rowIndex)
-                        ? "search-highlight"
-                        : "";
-
-                const numberCells = LOOKUP_FIELDS.map(key => `
-                    <td class="number-cell">
-                        <span class="fixed-value">
-                            ${escapeHtml(row[key])}
-                        </span>
-                    </td>
-                `).join("");
-
-                const totalCell = `
-                    <td class="total-cell">
-                        ${totalFor(row)}
-                    </td>
-                `;
-
-                const extraCells = columns.map(key => `
-                    <td>
-                        <input
-                            type="text"
-                            aria-label="${escapeHtml(key)}, row ${rowIndex + 1}"
-                            data-row="${rowIndex}"
-                            data-field="${escapeHtml(key)}"
-                            value="${escapeHtml(row[key])}"
-                        >
-                    </td>
-                `).join("");
-
-                return `
-                    <tr
-                        id="database-row-${rowIndex}"
-                        class="${highlightClass}"
-                        tabindex="-1"
-                    >
-                        ${numberCells}
-                        ${totalCell}
-                        ${extraCells}
-
-                        <td>
-                            <button
-                                class="small danger"
-                                type="button"
-                                data-delete-row="${rowIndex}"
-                            >
-                                Delete
-                            </button>
-                        </td>
-                    </tr>
-                `;
-
-            }
-        ).join("");
+        return;
 
     }
 
+
+    const {start, end} = getVisibleRange();
+
+    const topHeight = start * ROW_HEIGHT;
+
+    const bottomHeight =
+        Math.max(0, rows.length - end) * ROW_HEIGHT;
+
+
+    let html = "";
+
+
+    if (topHeight > 0) {
+
+        html += `
+            <tr class="spacer-row" aria-hidden="true">
+                <td
+                    colspan="${allColumnNames().length + 1}"
+                    style="height:${topHeight}px"
+                ></td>
+            </tr>
+        `;
+
+    }
+
+
+    for (let i = start; i < end; i++) {
+        html += renderRow(i);
+    }
+
+
+    if (bottomHeight > 0) {
+
+        html += `
+            <tr class="spacer-row" aria-hidden="true">
+                <td
+                    colspan="${allColumnNames().length + 1}"
+                    style="height:${bottomHeight}px"
+                ></td>
+            </tr>
+        `;
+
+    }
+
+
+    body.innerHTML = html;
+
     $("rowCount").textContent =
-        `${rows.length} ${rows.length === 1 ? "entry" : "entries"} · Saved`;
+        `${rows.length.toLocaleString()} entries · Saved`;
 
 }
 
 
-/* --------------------------------------------------
-   DISPLAY SEARCH RESULTS
--------------------------------------------------- */
+/* ================================================
+   SCHEDULE VIRTUAL RENDER
+================================================ */
+
+function scheduleRender() {
+
+    if (renderScheduled) {
+        return;
+    }
+
+    renderScheduled = true;
+
+    requestAnimationFrame(() => {
+
+        renderScheduled = false;
+
+        if (editingCell) {
+            return;
+        }
+
+        renderDatabase();
+
+    });
+
+}
+
+
+/* ================================================
+   CLEAR HIGHLIGHTS
+================================================ */
+
+function clearHighlights() {
+
+    highlightedRows = [];
+    activeSearchMatches = [];
+
+}
+
+
+/* ================================================
+   FOCUS DATABASE MATCH
+================================================ */
+
+function focusDatabaseMatch(rowIndex) {
+
+    if (
+        !Number.isInteger(rowIndex) ||
+        rowIndex < 0 ||
+        rowIndex >= rows.length
+    ) {
+        return;
+    }
+
+    const databaseWindow = $("databaseWindow");
+
+    const targetTop = rowIndex * ROW_HEIGHT;
+
+    const targetBottom = targetTop + ROW_HEIGHT;
+
+    const currentTop = databaseWindow.scrollTop;
+
+    const currentBottom =
+        currentTop + databaseWindow.clientHeight;
+
+
+    if (
+        targetTop < currentTop ||
+        targetBottom > currentBottom
+    ) {
+
+        databaseWindow.scrollTo({
+            top: Math.max(
+                0,
+                targetTop -
+                (databaseWindow.clientHeight - ROW_HEIGHT) / 2
+            ),
+            behavior: "smooth"
+        });
+
+    }
+
+
+    /*
+       Wait for virtual rendering to create the target row.
+    */
+
+    setTimeout(() => {
+
+        scheduleRender();
+
+        requestAnimationFrame(() => {
+
+            const target = $("database-row-" + rowIndex);
+
+            if (target) {
+
+                target.focus({
+                    preventScroll: true
+                });
+
+            }
+
+        });
+
+    }, 350);
+
+}
+
+
+/* ================================================
+   SEARCH RESULT TABLE
+================================================ */
+
 
 function showLookupResult(matches) {
 
@@ -1105,14 +1306,23 @@ function showLookupResult(matches) {
 
     const headers = allColumnNames();
 
+    const shownMatches =
+        matches.slice(0, MAX_SEARCH_RESULTS);
+
     result.innerHTML = `
 
-        <div class="message success" style="margin-bottom:10px;">
+        <div class="message success result-count">
 
             ${
                 matches.length === 1
                     ? "1 matching entry found."
-                    : `${matches.length} matching entries found.`
+                    : `${matches.length.toLocaleString()} matching entries found.`
+            }
+
+            ${
+                matches.length > MAX_SEARCH_RESULTS
+                    ? `<br>Showing the first ${MAX_SEARCH_RESULTS} results. All matches are highlighted in the database.`
+                    : ""
             }
 
         </div>
@@ -1126,12 +1336,14 @@ function showLookupResult(matches) {
                         ${headers.map(h => `
                             <th>${escapeHtml(h)}</th>
                         `).join("")}
+
+                        <th>Database</th>
                     </tr>
                 </thead>
 
                 <tbody>
 
-                    ${matches.map(({row, index}) => `
+                    ${shownMatches.map(({row, index}) => `
 
                         <tr>
 
@@ -1149,13 +1361,23 @@ function showLookupResult(matches) {
                                 <td>
                                     <input
                                         type="text"
-                                        aria-label="${escapeHtml(key)}"
                                         data-result-row="${index}"
                                         data-result-field="${escapeHtml(key)}"
                                         value="${escapeHtml(row[key])}"
+                                        aria-label="Edit ${escapeHtml(key)}"
                                     >
                                 </td>
                             `).join("")}
+
+                            <td>
+                                <button
+                                    class="small secondary"
+                                    type="button"
+                                    data-focus-row="${index}"
+                                >
+                                    Find row
+                                </button>
+                            </td>
 
                         </tr>
 
@@ -1172,9 +1394,10 @@ function showLookupResult(matches) {
 }
 
 
-/* --------------------------------------------------
+
+/* ================================================
    SEARCH
--------------------------------------------------- */
+================================================ */
 
 function search() {
 
@@ -1252,50 +1475,272 @@ function search() {
     }
 
 
-    const matches = rows
-        .map((row, index) => ({row, index}))
-        .filter(({row}) => {
-
-            const directionMatches =
-                !anyDirectionalSearch ||
-                LOOKUP_FIELDS.every(
-                    (key, index) =>
-                        Number(row[key]) === query[index]
-                );
-
-            const textMatches =
-                textQuery.every(({key, value}) =>
-                    !value ||
-                    String(row[key] ?? "")
-                        .toLowerCase()
-                        .includes(value)
-                );
-
-            return directionMatches && textMatches;
-
-        });
+    const matches = [];
 
 
-    highlightedRows = matches.map(match => match.index);
+    /*
+       Search the complete JavaScript database.
+       This does not depend on which rows are currently rendered.
+    */
+
+    for (let index = 0; index < rows.length; index++) {
+
+        const row = rows[index];
+
+        const directionMatches =
+            !anyDirectionalSearch ||
+            LOOKUP_FIELDS.every(
+                (key, i) =>
+                    Number(row[key]) === query[i]
+            );
+
+        if (!directionMatches) {
+            continue;
+        }
+
+
+        const textMatches =
+            textQuery.every(({key, value}) =>
+
+                !value ||
+                String(row[key] ?? "")
+                    .toLowerCase()
+                    .includes(value)
+
+            );
+
+
+        if (textMatches) {
+
+            matches.push({
+                row,
+                index
+            });
+
+        }
+
+    }
+
+
+    activeSearchMatches = matches;
+
+    highlightedRows = matches.map(
+        match => match.index
+    );
+
 
     showLookupResult(matches);
 
     renderDatabase();
 
+
     if (matches.length) {
-        focusDatabaseMatch(matches[0].index);
+
+        focusDatabaseMatch(
+            matches[0].index
+        );
+
     }
 
 }
 
 
-/* --------------------------------------------------
+/* ================================================
+   CLEAR SEARCH
+================================================ */
+
+function clearSearch() {
+
+    LOOKUP_FIELDS.forEach(key => {
+        $("lookup" + key).value = "";
+    });
+
+    REQUIRED_DATA_COLUMNS.forEach(key => {
+        $("lookup" + key).value = "";
+    });
+
+    clearHighlights();
+
+    $("lookupResult").innerHTML = `
+        <div class="message">
+            Enter search details and select Search.
+        </div>
+    `;
+
+    $("databaseWindow").scrollTop = 0;
+
+    renderDatabase();
+
+}
+
+
+/* ================================================
+   EDIT CELL
+================================================ */
+
+function startCellEdit(cell) {
+
+    if (editingCell) {
+        finishCellEdit(true);
+    }
+
+    const rowIndex = Number(cell.dataset.editRow);
+    const field = cell.dataset.editField;
+
+    if (
+        !Number.isInteger(rowIndex) ||
+        !columns.includes(field) ||
+        !rows[rowIndex]
+    ) {
+        return;
+    }
+
+    editingCell = {
+        cell,
+        rowIndex,
+        field
+    };
+
+
+    const originalValue =
+        String(rows[rowIndex][field] ?? "");
+
+
+    const input = document.createElement("input");
+
+    input.type = "text";
+    input.className = "cell-editor";
+    input.value = originalValue;
+
+    input.setAttribute(
+        "aria-label",
+        `Edit ${field}`
+    );
+
+
+    cell.innerHTML = "";
+    cell.appendChild(input);
+
+    input.focus();
+    input.select();
+
+
+    input.addEventListener(
+        "keydown",
+        event => {
+
+            if (event.key === "Enter") {
+
+                event.preventDefault();
+
+                finishCellEdit(true);
+
+            }
+
+            if (event.key === "Escape") {
+
+                event.preventDefault();
+
+                finishCellEdit(false);
+
+            }
+
+        }
+    );
+
+
+    input.addEventListener(
+        "blur",
+        () => {
+
+            finishCellEdit(true);
+
+        },
+        {once: true}
+    );
+
+}
+
+
+/* ================================================
+   FINISH CELL EDIT
+================================================ */
+
+function finishCellEdit(saveChanges) {
+
+    if (!editingCell) {
+        return;
+    }
+
+    const edit = editingCell;
+
+    const input = edit.cell.querySelector("input");
+
+    const value = input ? input.value : "";
+
+    if (saveChanges) {
+
+        rows[edit.rowIndex][edit.field] = value;
+
+        save();
+
+    }
+
+    editingCell = null;
+
+    /*
+       Re-render only the visible window.
+       The edited value is now stored in the data.
+    */
+
+    renderDatabase();
+
+}
+
+
+/* ================================================
+   DATABASE CELL CLICK
+================================================ */
+
+$("databaseBody").addEventListener(
+    "click",
+    event => {
+
+        const cell = event.target.closest(
+            "td[data-edit-row]"
+        );
+
+        if (cell) {
+            startCellEdit(cell);
+        }
+
+    }
+);
+
+
+/* ================================================
+   DATABASE SCROLL
+================================================ */
+
+$("databaseWindow").addEventListener(
+    "scroll",
+    scheduleRender,
+    {passive: true}
+);
+
+
+/* ================================================
    ADD ROW
--------------------------------------------------- */
+================================================ */
 
 function addRow() {
 
+    if (editingCell) {
+        finishCellEdit(true);
+    }
+
     const row = {};
+
 
     for (const key of LOOKUP_FIELDS) {
 
@@ -1339,35 +1784,39 @@ function addRow() {
         row[key] = "";
     });
 
+
     rows.push(row);
 
     clearHighlights();
     save();
+
+    $("databaseWindow").scrollTop =
+        Math.max(
+            0,
+            (rows.length - 1) * ROW_HEIGHT
+        );
+
     renderDatabase();
-
-    const inputs = $("databaseBody").querySelectorAll(
-        "tr:last-child input"
-    );
-
-    if (inputs.length) {
-        inputs[0].focus();
-    }
 
 }
 
 
-/* --------------------------------------------------
+/* ================================================
    ADD COLUMN
--------------------------------------------------- */
+================================================ */
 
 function addColumn(name) {
 
     const cleanName = name.trim();
 
     if (!cleanName) {
+
         alert("Enter a column title.");
+
         return false;
+
     }
+
 
     if (
         allColumnNames().some(
@@ -1377,9 +1826,11 @@ function addColumn(name) {
     ) {
 
         alert("A column with that title already exists.");
+
         return false;
 
     }
+
 
     columns.push(cleanName);
 
@@ -1395,27 +1846,38 @@ function addColumn(name) {
 }
 
 
-/* --------------------------------------------------
-   DELETE ROW
--------------------------------------------------- */
+/* ================================================
+   CLEAR EDITABLE ROW DETAILS
+================================================ */
 
-function deleteRow(index) {
-
-    if (!confirm("Clear all editable details in this row?")) {
-        return;
-    }
+function clearRow(index) {
 
     if (!rows[index]) {
         return;
     }
 
-    // Clear every editable column.
+    if (
+        !confirm(
+            "Clear all editable details in this row? The directional numbers and Total will be preserved."
+        )
+    ) {
+        return;
+    }
+
+
+    /*
+       Clear every editable field.
+       Directional numbers are not touched.
+       Total is calculated and not stored.
+    */
+
     columns.forEach(key => {
         rows[index][key] = "";
     });
 
-    // Keep all four directional numbers and the calculated Total.
+
     clearHighlights();
+
     save();
     renderDatabase();
 
@@ -1424,12 +1886,13 @@ function deleteRow(index) {
             Editable details cleared. The directional numbers and Total have been preserved.
         </div>
     `;
+
 }
 
 
-/* --------------------------------------------------
-   DELETE COLUMN
--------------------------------------------------- */
+/* ================================================
+   DELETE CUSTOM COLUMN
+================================================ */
 
 function deleteColumn(index) {
 
@@ -1439,6 +1902,14 @@ function deleteColumn(index) {
         return;
     }
 
+
+    if (
+        REQUIRED_DATA_COLUMNS.includes(name)
+    ) {
+        return;
+    }
+
+
     if (
         !confirm(
             `Delete the "${name}" column and all its values?`
@@ -1446,6 +1917,7 @@ function deleteColumn(index) {
     ) {
         return;
     }
+
 
     columns.splice(index, 1);
 
@@ -1456,52 +1928,178 @@ function deleteColumn(index) {
     save();
     renderDatabase();
 
-    $("lookupResult").innerHTML = `
-        <div class="message">
-            Database updated. Search again to refresh the result.
-        </div>
-    `;
-
 }
 
 
-/* --------------------------------------------------
+/* ================================================
+   DATABASE ACTION BUTTONS
+================================================ */
+
+$("databaseBody").addEventListener(
+    "click",
+    event => {
+
+        const clearButton = event.target.closest(
+            "[data-clear-row]"
+        );
+
+        if (clearButton) {
+
+            clearRow(
+                Number(clearButton.dataset.clearRow)
+            );
+
+        }
+
+    }
+);
+
+
+$("databaseHead").addEventListener(
+    "click",
+    event => {
+
+        const deleteButton = event.target.closest(
+            "[data-delete-column]"
+        );
+
+        if (deleteButton) {
+
+            deleteColumn(
+                Number(deleteButton.dataset.deleteColumn)
+            );
+
+        }
+
+    }
+);
+
+
+/* ================================================
+   SEARCH RESULT EDITING
+================================================ */
+
+$("lookupResult").addEventListener(
+    "change",
+    event => {
+
+        const input = event.target;
+
+        if (
+            !input.matches(
+                "input[data-result-row][data-result-field]"
+            )
+        ) {
+            return;
+        }
+
+        const rowIndex = Number(input.dataset.resultRow);
+        const field = input.dataset.resultField;
+
+        if (
+            !Number.isInteger(rowIndex) ||
+            !rows[rowIndex] ||
+            !columns.includes(field)
+        ) {
+            return;
+        }
+
+        // Update the original database entry.
+        rows[rowIndex][field] = input.value;
+
+        // Save the change.
+        save();
+
+        // Refresh the virtual database display.
+        renderDatabase();
+
+        // Keep the edited value visible in the search results.
+        input.value = rows[rowIndex][field];
+
+    }
+);
+
+/* ================================================
+   SEARCH RESULT BUTTONS
+================================================ */
+
+$("lookupResult").addEventListener(
+    "click",
+    event => {
+
+        const button = event.target.closest(
+            "[data-focus-row]"
+        );
+
+        if (!button) {
+            return;
+        }
+
+        focusDatabaseMatch(
+            Number(button.dataset.focusRow)
+        );
+
+    }
+);
+
+
+/* ================================================
    EXPORT JSON
--------------------------------------------------- */
+================================================ */
 
 function exportJson() {
+
+    if (editingCell) {
+        finishCellEdit(true);
+    }
 
     const blob = new Blob(
         [
             JSON.stringify(
-                {version: 1, columns, rows},
+                {
+                    version: 1,
+                    columns,
+                    rows
+                },
                 null,
                 2
             )
         ],
-        {type: "application/json"}
+        {
+            type: "application/json"
+        }
     );
 
     const url = URL.createObjectURL(blob);
+
     const link = document.createElement("a");
 
     link.href = url;
     link.download = "combination-database.json";
 
     document.body.appendChild(link);
+
     link.click();
+
     link.remove();
 
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setTimeout(
+        () => URL.revokeObjectURL(url),
+        1000
+    );
 
 }
 
 
-/* --------------------------------------------------
+/* ================================================
    EXPORT CSV
--------------------------------------------------- */
+================================================ */
 
 function exportCsv() {
+
+    if (editingCell) {
+        finishCellEdit(true);
+    }
 
     const headers = allColumnNames();
 
@@ -1513,11 +2111,17 @@ function exportCsv() {
 
     };
 
+
     const lines = [];
 
     lines.push(
         headers.map(csvCell).join(",")
     );
+
+
+    /*
+       Export every database row, not just rendered rows.
+    */
 
     rows.forEach(row => {
 
@@ -1537,31 +2141,40 @@ function exportCsv() {
 
     });
 
+
     const csv = "\uFEFF" + lines.join("\r\n");
 
     const blob = new Blob(
         [csv],
-        {type: "text/csv;charset=utf-8;"}
+        {
+            type: "text/csv;charset=utf-8;"
+        }
     );
 
     const url = URL.createObjectURL(blob);
+
     const link = document.createElement("a");
 
     link.href = url;
     link.download = "combination-database.csv";
 
     document.body.appendChild(link);
+
     link.click();
+
     link.remove();
 
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setTimeout(
+        () => URL.revokeObjectURL(url),
+        1000
+    );
 
 }
 
 
-/* --------------------------------------------------
+/* ================================================
    IMPORT JSON
--------------------------------------------------- */
+================================================ */
 
 function importObject(data) {
 
@@ -1578,16 +2191,30 @@ function importObject(data) {
     }
 
 
-    const importedColumns = [
-        ...DEFAULT_COLUMNS,
-        ...data.columns.filter(
-            c =>
-                typeof c === "string" &&
-                c.trim() &&
-                !FIXED_COLUMNS.includes(c) &&
-                !DEFAULT_COLUMNS.includes(c)
-        )
-    ];
+    const importedColumns = [...DEFAULT_COLUMNS];
+
+
+    data.columns.forEach(name => {
+
+        if (
+            typeof name !== "string" ||
+            !name.trim() ||
+            LOOKUP_FIELDS.includes(name) ||
+            name === "Total"
+        ) {
+            return;
+        }
+
+        if (
+            !importedColumns.some(
+                existing =>
+                    existing.toLowerCase() === name.toLowerCase()
+            )
+        ) {
+            importedColumns.push(name);
+        }
+
+    });
 
 
     const importedRows = data.rows.map(source => {
@@ -1620,8 +2247,11 @@ function importObject(data) {
     rows = importedRows;
 
     clearHighlights();
+
     save();
     renderDatabase();
+
+    $("databaseWindow").scrollTop = 0;
 
     $("lookupResult").innerHTML = `
         <div class="message success">
@@ -1632,9 +2262,54 @@ function importObject(data) {
 }
 
 
-/* --------------------------------------------------
-   IMPORT PASTED GOOGLE DOCS TABLE
--------------------------------------------------- */
+/* ================================================
+   JSON FILE IMPORT
+================================================ */
+
+$("importBtn").addEventListener(
+    "click",
+    () => {
+        $("jsonFile").click();
+    }
+);
+
+
+$("jsonFile").addEventListener(
+    "change",
+    async event => {
+
+        const file = event.target.files[0];
+
+        if (!file) {
+            return;
+        }
+
+        try {
+
+            const data = JSON.parse(
+                await file.text()
+            );
+
+            importObject(data);
+
+        } catch (error) {
+
+            alert(
+                error.message ||
+                "Could not import that file."
+            );
+
+        }
+
+        event.target.value = "";
+
+    }
+);
+
+
+/* ================================================
+   PASTE GOOGLE DOCS TABLE
+================================================ */
 
 function importPastedTable() {
 
@@ -1669,17 +2344,13 @@ function importPastedTable() {
     );
 
 
-    const required = [
-        ...LOOKUP_FIELDS
-    ];
-
     const normalizedHeader = header.map(
         h => h.toLowerCase()
     );
 
 
     if (
-        required.some(
+        LOOKUP_FIELDS.some(
             (key, i) =>
                 normalizedHeader[i] !== key.toLowerCase()
         )
@@ -1693,18 +2364,17 @@ function importPastedTable() {
     }
 
 
-    const dataColumns = header.slice(4).filter(
-        h => h && h.toLowerCase() !== "total"
-    );
+    const seen = new Set();
 
+    for (const name of header) {
 
-    const seenColumns = new Set();
-
-    for (const name of dataColumns) {
+        if (!name) {
+            continue;
+        }
 
         const lower = name.toLowerCase();
 
-        if (seenColumns.has(lower)) {
+        if (seen.has(lower)) {
 
             $("pasteStatus").textContent =
                 "Column headings must be unique.";
@@ -1713,23 +2383,36 @@ function importPastedTable() {
 
         }
 
-        seenColumns.add(lower);
+        seen.add(lower);
 
     }
 
 
-    const importedColumns = [
-        ...DEFAULT_COLUMNS,
-        ...dataColumns.filter(
-            name =>
-                !DEFAULT_COLUMNS.some(
-                    fixed => fixed.toLowerCase() === name.toLowerCase()
-                ) &&
-                !FIXED_COLUMNS.some(
-                    fixed => fixed.toLowerCase() === name.toLowerCase()
-                )
-        )
-    ];
+    const importedColumns = [...DEFAULT_COLUMNS];
+
+
+    header.slice(4).forEach(name => {
+
+        if (
+            !name ||
+            name.toLowerCase() === "total" ||
+            LOOKUP_FIELDS.some(
+                key => key.toLowerCase() === name.toLowerCase()
+            )
+        ) {
+            return;
+        }
+
+        if (
+            !importedColumns.some(
+                existing =>
+                    existing.toLowerCase() === name.toLowerCase()
+            )
+        ) {
+            importedColumns.push(name);
+        }
+
+    });
 
 
     const importedRows = [];
@@ -1741,7 +2424,7 @@ function importPastedTable() {
         let valid = true;
 
 
-        required.forEach((key, index) => {
+        LOOKUP_FIELDS.forEach((key, index) => {
 
             const value = Number(cells[index]);
 
@@ -1770,26 +2453,7 @@ function importPastedTable() {
         }
 
 
-        header.slice(4).forEach((key, index) => {
-
-            if (
-                key &&
-                key.toLowerCase() !== "total" &&
-                !FIXED_COLUMNS.some(
-                    fixed => fixed.toLowerCase() === key.toLowerCase()
-                )
-            ) {
-
-                row[key] = cells[index + 4] ?? "";
-
-            }
-
-        });
-
-
-        // Read permanent fields regardless of their order in the pasted table.
-
-        REQUIRED_DATA_COLUMNS.forEach(key => {
+        importedColumns.forEach(key => {
 
             const columnIndex = header.findIndex(
                 heading =>
@@ -1803,10 +2467,6 @@ function importPastedTable() {
 
         });
 
-
-        importedColumns.forEach(key => {
-            row[key] = row[key] ?? "";
-        });
 
         importedRows.push(row);
 
@@ -1826,8 +2486,11 @@ function importPastedTable() {
     rows = importedRows;
 
     clearHighlights();
+
     save();
     renderDatabase();
+
+    $("databaseWindow").scrollTop = 0;
 
     $("lookupResult").innerHTML = `
         <div class="message success">
@@ -1836,14 +2499,14 @@ function importPastedTable() {
     `;
 
     $("pasteStatus").textContent =
-        `Imported ${rows.length} rows.`;
+        `Imported ${rows.length.toLocaleString()} rows.`;
 
 }
 
 
-/* --------------------------------------------------
-   SEARCH AND CLEAR BUTTONS
--------------------------------------------------- */
+/* ================================================
+   BUTTON EVENTS
+================================================ */
 
 $("searchBtn").addEventListener(
     "click",
@@ -1853,33 +2516,9 @@ $("searchBtn").addEventListener(
 
 $("clearBtn").addEventListener(
     "click",
-    () => {
-
-        LOOKUP_FIELDS.forEach(key => {
-            $("lookup" + key).value = "";
-        });
-
-        REQUIRED_DATA_COLUMNS.forEach(key => {
-            $("lookup" + key).value = "";
-        });
-
-        clearHighlights();
-
-        $("lookupResult").innerHTML = `
-            <div class="message">
-                Enter search details and select Search.
-            </div>
-        `;
-
-        renderDatabase();
-
-    }
+    clearSearch
 );
 
-
-/* --------------------------------------------------
-   ADD ROW BUTTON
--------------------------------------------------- */
 
 $("addRowBtn").addEventListener(
     "click",
@@ -1887,15 +2526,34 @@ $("addRowBtn").addEventListener(
 );
 
 
-/* --------------------------------------------------
-   ADD COLUMN BUTTONS
--------------------------------------------------- */
+$("exportBtn").addEventListener(
+    "click",
+    exportJson
+);
+
+
+$("csvBtn").addEventListener(
+    "click",
+    exportCsv
+);
+
+
+$("pasteImportBtn").addEventListener(
+    "click",
+    importPastedTable
+);
+
+
+/* ================================================
+   ADD COLUMN DIALOG
+================================================ */
 
 $("addColumnBtn").addEventListener(
     "click",
     () => {
 
         $("columnDialog").classList.add("open");
+
         $("newColumnName").focus();
 
     }
@@ -1907,6 +2565,7 @@ $("cancelColumnBtn").addEventListener(
     () => {
 
         $("columnDialog").classList.remove("open");
+
         $("newColumnName").value = "";
 
     }
@@ -1924,6 +2583,7 @@ $("confirmColumnBtn").addEventListener(
         if (added) {
 
             $("newColumnName").value = "";
+
             $("columnDialog").classList.remove("open");
 
         }
@@ -1944,220 +2604,9 @@ $("newColumnName").addEventListener(
 );
 
 
-/* --------------------------------------------------
-   DATABASE EDITING
--------------------------------------------------- */
-
-$("databaseBody").addEventListener(
-    "change",
-    event => {
-
-        const input = event.target;
-
-        if (
-            !input.matches(
-                "input[data-row][data-field]"
-            )
-        ) {
-            return;
-        }
-
-        const rowIndex = Number(input.dataset.row);
-        const field = input.dataset.field;
-
-        // Only editable columns can be changed.
-
-        if (!columns.includes(field)) {
-            return;
-        }
-
-        if (!rows[rowIndex]) {
-            return;
-        }
-
-        rows[rowIndex][field] = input.value;
-
-        save();
-
-    }
-);
-
-
-/* --------------------------------------------------
-   DATABASE DELETE BUTTONS
--------------------------------------------------- */
-
-$("databaseBody").addEventListener(
-    "click",
-    event => {
-
-        const rowButton = event.target.closest(
-            "[data-delete-row]"
-        );
-
-        const columnButton = event.target.closest(
-            "[data-delete-column]"
-        );
-
-        if (rowButton) {
-
-            deleteRow(
-                Number(rowButton.dataset.deleteRow)
-            );
-
-        }
-
-        if (columnButton) {
-
-            deleteColumn(
-                Number(columnButton.dataset.deleteColumn)
-            );
-
-        }
-
-    }
-);
-
-
-/* --------------------------------------------------
-   SEARCH RESULT EDITING
--------------------------------------------------- */
-
-$("lookupResult").addEventListener(
-    "change",
-    event => {
-
-        const input = event.target;
-
-        if (
-            !input.matches(
-                "input[data-result-row][data-result-field]"
-            )
-        ) {
-            return;
-        }
-
-        const rowIndex = Number(
-            input.dataset.resultRow
-        );
-
-        const field = input.dataset.resultField;
-
-        if (!columns.includes(field)) {
-            return;
-        }
-
-        if (!rows[rowIndex]) {
-            return;
-        }
-
-        rows[rowIndex][field] = input.value;
-
-        save();
-
-        renderDatabase();
-
-        if (highlightedRows.includes(rowIndex)) {
-            focusDatabaseMatch(rowIndex);
-        }
-
-        // Refresh the search result display after the edit.
-
-        const currentInputs = $("lookupResult").querySelectorAll(
-            "input[data-result-row]"
-        );
-
-        currentInputs.forEach(resultInput => {
-
-            if (
-                Number(resultInput.dataset.resultRow) === rowIndex &&
-                resultInput.dataset.resultField === field
-            ) {
-
-                resultInput.value = input.value;
-
-            }
-
-        });
-
-    }
-);
-
-
-/* --------------------------------------------------
-   JSON EXPORT / IMPORT
--------------------------------------------------- */
-
-$("exportBtn").addEventListener(
-    "click",
-    exportJson
-);
-
-
-$("importBtn").addEventListener(
-    "click",
-    () => {
-        $("jsonFile").click();
-    }
-);
-
-
-$("jsonFile").addEventListener(
-    "change",
-    async event => {
-
-        const file = event.target.files[0];
-
-        if (!file) {
-            return;
-        }
-
-        try {
-
-            importObject(
-                JSON.parse(
-                    await file.text()
-                )
-            );
-
-        } catch (error) {
-
-            alert(
-                error.message ||
-                "Could not import that file."
-            );
-
-        }
-
-        event.target.value = "";
-
-    }
-);
-
-
-/* --------------------------------------------------
-   CSV EXPORT
--------------------------------------------------- */
-
-$("csvBtn").addEventListener(
-    "click",
-    exportCsv
-);
-
-
-/* --------------------------------------------------
-   GOOGLE DOCS IMPORT
--------------------------------------------------- */
-
-$("pasteImportBtn").addEventListener(
-    "click",
-    importPastedTable
-);
-
-
-/* --------------------------------------------------
+/* ================================================
    START APPLICATION
--------------------------------------------------- */
+================================================ */
 
 initLookupSelects();
 
