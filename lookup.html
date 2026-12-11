@@ -997,7 +997,7 @@ function renderDatabase() {
 
 
                 return `
-                    <tr id="database-row-${rowIndex}">
+                     <tr id="database-row-${rowIndex}" tabindex="-1">
                         ${numberCells}
                         ${totalCell}
                         ${extraCells}
@@ -1178,45 +1178,49 @@ function search() {
         });
 
 
-    // Highlight every match in the database.
+   // Highlight every match in the database.
 
-    if (matches.length > 0) {
+if (matches.length > 0) {
 
-        matches.forEach(({index}) => {
+    // Highlight all matching rows.
 
-            const databaseRow = $("database-row-" + index);
+    matches.forEach(({index}) => {
 
-            if (databaseRow) {
-                databaseRow.classList.add("search-highlight");
-            }
+        const databaseRow = $("database-row-" + index);
 
-        });
-
-
-        // Scroll only the database window so the first match
-        // is positioned in the centre of the visible area.
-
-        const firstMatch = $("database-row-" + matches[0].index);
-        const databaseWindow = document.querySelector(".table-wrap");
-
-        if (firstMatch && databaseWindow) {
-
-            const rowRect = firstMatch.getBoundingClientRect();
-            const windowRect = databaseWindow.getBoundingClientRect();
-
-            const scrollPosition =
-                databaseWindow.scrollTop +
-                rowRect.top -
-                windowRect.top -
-                (databaseWindow.clientHeight / 2) +
-                (firstMatch.clientHeight / 2);
-
-            databaseWindow.scrollTo({
-                top: Math.max(0, scrollPosition),
-                behavior: "smooth"
-            });
-
+        if (databaseRow) {
+            databaseRow.classList.add("search-highlight");
         }
+
+    });
+
+
+    // Force the database window to the first matching row.
+
+    const firstMatch = $("database-row-" + matches[0].index);
+    const databaseWindow = document.querySelector(".table-wrap");
+
+    if (firstMatch && databaseWindow) {
+
+        const rowRect = firstMatch.getBoundingClientRect();
+        const windowRect = databaseWindow.getBoundingClientRect();
+
+        const rowPosition =
+            databaseWindow.scrollTop +
+            rowRect.top -
+            windowRect.top;
+
+        const centredPosition =
+            rowPosition -
+            (databaseWindow.clientHeight - firstMatch.offsetHeight) / 2;
+
+        // Set the scroll position immediately.
+
+        databaseWindow.scrollTop = Math.max(0, centredPosition);
+
+        // Give the matching row focus without scrolling the page.
+
+        firstMatch.focus({preventScroll: true});
 
     }
 
