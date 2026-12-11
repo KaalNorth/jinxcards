@@ -610,6 +610,43 @@ summary {
 
     </div>
 
+    <p class="help">
+        Top, Right, Bottom and Left are locked.
+        Total is calculated automatically.
+        Level, Name, Deck and Element are permanent columns.
+        Their contents and any custom columns can be edited.
+        Changes are saved in this browser as you work.
+    </p>
+
+
+    <!-- GOOGLE DOCS IMPORT -->
+
+    <details>
+
+        <summary>Paste table data from Google Docs</summary>
+
+        <p class="help">
+            Copy cells from your Google Docs table and paste them below.
+            The first four columns must be Top, Right, Bottom and Left.
+            Level, Name, Deck and Element are also recognised.
+            Any other headings become additional custom columns.
+            Existing data will be replaced by the pasted table.
+        </p>
+
+        <textarea
+            id="pasteData"
+            class="paste-area"
+            placeholder="Top    Right    Bottom    Left    Level    Name    Deck    Element"
+        ></textarea>
+
+        <button id="pasteImportBtn" type="button">
+            Import pasted table
+        </button>
+
+        <span id="pasteStatus" class="status paste-status"></span>
+
+    </details>
+
 </section>
 
 <p class="help">
