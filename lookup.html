@@ -18,7 +18,6 @@
     --input-border: #414653;
     --accent: #536bb8;
     --accent-hover: #647ed0;
-    --danger: #d66b6b;
 }
 
 * {
@@ -140,18 +139,19 @@ button.small {
 
 .lookup-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(100px, 1fr)) auto;
-    gap: 18px;
+    grid-template-columns: repeat(4, minmax(100px, 1fr));
+    gap: 16px;
     align-items: end;
 }
 
 .lookup-actions {
     display: flex;
     gap: 8px;
+    grid-column: 1 / -1;
 }
 
 .lookup-actions button {
-    flex: 1;
+    min-width: 100px;
 }
 
 .result-box {
@@ -250,7 +250,7 @@ button.small {
 
 table {
     width: 100%;
-    min-width: 700px;
+    min-width: 900px;
     border-collapse: collapse;
 }
 
@@ -360,7 +360,7 @@ tbody tr:hover {
 }
 
 .result-table-wrap table {
-    min-width: 0;
+    min-width: 900px;
 }
 
 .result-table-wrap th,
@@ -428,10 +428,6 @@ summary {
 
     .lookup-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .lookup-actions {
-        grid-column: 1 / -1;
     }
 
     .table-wrap {
@@ -514,6 +510,26 @@ summary {
             <select id="lookupLeft"></select>
         </div>
 
+        <div>
+            <label for="lookupLevel">Level</label>
+            <input id="lookupLevel" type="text" placeholder="Search Level">
+        </div>
+
+        <div>
+            <label for="lookupName">Name</label>
+            <input id="lookupName" type="text" placeholder="Search Name">
+        </div>
+
+        <div>
+            <label for="lookupDeck">Deck</label>
+            <input id="lookupDeck" type="text" placeholder="Search Deck">
+        </div>
+
+        <div>
+            <label for="lookupElement">Element</label>
+            <input id="lookupElement" type="text" placeholder="Search Element">
+        </div>
+
         <div class="lookup-actions">
             <button id="searchBtn" type="button">Search</button>
             <button id="clearBtn" class="secondary" type="button">Clear</button>
@@ -521,9 +537,15 @@ summary {
 
     </div>
 
+    <p class="help">
+        Directional numbers require all four values when used.
+        Text searches can be used individually or together.
+        Text searches find entries containing the text entered.
+    </p>
+
     <div id="lookupResult" class="result-box" aria-live="polite">
         <div class="message">
-            Enter the four numbers and select Search.
+            Enter search details and select Search.
         </div>
     </div>
 
@@ -589,9 +611,10 @@ summary {
     </div>
 
     <p class="help">
-        Top, Right, Bottom and Left are locked after a row is created.
+        Top, Right, Bottom and Left are locked.
         Total is calculated automatically.
-        Other fields can be edited directly in the table.
+        Level, Name, Deck and Element are permanent columns.
+        Their contents and any custom columns can be edited.
         Changes are saved in this browser as you work.
     </p>
 
@@ -604,15 +627,16 @@ summary {
 
         <p class="help">
             Copy cells from your Google Docs table and paste them below.
-            Use the column headings in the first row.
             The first four columns must be Top, Right, Bottom and Left.
+            Level, Name, Deck and Element are also recognised.
+            Any other headings become additional custom columns.
             Existing data will be replaced by the pasted table.
         </p>
 
         <textarea
             id="pasteData"
             class="paste-area"
-            placeholder="Top    Right    Bottom    Left    Name    Deck    Set"
+            placeholder="Top    Right    Bottom    Left    Level    Name    Deck    Element"
         ></textarea>
 
         <button id="pasteImportBtn" type="button">
@@ -653,19 +677,28 @@ summary {
 
 const STORAGE_KEY = "combinationLookupDatabase_v1";
 
-const FIXED_COLUMNS = [
-    "Top",
-    "Right",
-    "Bottom",
-    "Left",
-    "Total"
-];
-
 const LOOKUP_FIELDS = [
     "Top",
     "Right",
     "Bottom",
     "Left"
+];
+
+const REQUIRED_DATA_COLUMNS = [
+    "Level",
+    "Name",
+    "Deck",
+    "Element"
+];
+
+const FIXED_COLUMNS = [
+    ...LOOKUP_FIELDS,
+    "Total",
+    ...REQUIRED_DATA_COLUMNS
+];
+
+const DEFAULT_COLUMNS = [
+    ...REQUIRED_DATA_COLUMNS
 ];
 
 
@@ -674,15 +707,15 @@ const LOOKUP_FIELDS = [
 -------------------------------------------------- */
 
 const sampleRows = [
-    {Top:1, Right:1, Bottom:1, Left:7, Name:"", Deck:"", Set:""},
-    {Top:1, Right:1, Bottom:2, Left:6, Name:"", Deck:"", Set:""},
-    {Top:1, Right:1, Bottom:3, Left:5, Name:"", Deck:"", Set:""},
-    {Top:1, Right:1, Bottom:4, Left:4, Name:"", Deck:"", Set:""},
-    {Top:1, Right:1, Bottom:5, Left:3, Name:"", Deck:"", Set:""},
-    {Top:1, Right:1, Bottom:6, Left:2, Name:"", Deck:"", Set:""},
-    {Top:1, Right:1, Bottom:7, Left:1, Name:"", Deck:"", Set:""},
-    {Top:2, Right:1, Bottom:1, Left:6, Name:"", Deck:"", Set:""},
-    {Top:2, Right:1, Bottom:2, Left:5, Name:"", Deck:"", Set:""}
+    {Top:1, Right:1, Bottom:1, Left:7},
+    {Top:1, Right:1, Bottom:2, Left:6},
+    {Top:1, Right:1, Bottom:3, Left:5},
+    {Top:1, Right:1, Bottom:4, Left:4},
+    {Top:1, Right:1, Bottom:5, Left:3},
+    {Top:1, Right:1, Bottom:6, Left:2},
+    {Top:1, Right:1, Bottom:7, Left:1},
+    {Top:2, Right:1, Bottom:1, Left:6},
+    {Top:2, Right:1, Bottom:2, Left:5}
 ];
 
 
@@ -690,7 +723,7 @@ const sampleRows = [
    DATABASE VARIABLES
 -------------------------------------------------- */
 
-let columns = ["Name", "Deck", "Set"];
+let columns = [...DEFAULT_COLUMNS];
 let rows = [];
 let highlightedRows = [];
 
@@ -746,9 +779,15 @@ function normalizeRow(source) {
 
     });
 
-    columns.forEach(key => {
+    REQUIRED_DATA_COLUMNS.forEach(key => {
         row[key] = source[key] ?? "";
     });
+
+    columns
+        .filter(key => !REQUIRED_DATA_COLUMNS.includes(key))
+        .forEach(key => {
+            row[key] = source[key] ?? "";
+        });
 
     return row;
 
@@ -803,12 +842,16 @@ function load() {
             Array.isArray(stored.columns)
         ) {
 
-            columns = stored.columns.filter(
-                c =>
-                    typeof c === "string" &&
-                    c.trim() &&
-                    !FIXED_COLUMNS.includes(c)
-            );
+            columns = [
+                ...DEFAULT_COLUMNS,
+                ...stored.columns.filter(
+                    c =>
+                        typeof c === "string" &&
+                        c.trim() &&
+                        !FIXED_COLUMNS.includes(c) &&
+                        !DEFAULT_COLUMNS.includes(c)
+                )
+            ];
 
             rows = stored.rows.map(source =>
                 normalizeRow(source)
@@ -820,10 +863,11 @@ function load() {
 
     } catch (error) {
 
-        // Start with the sample data if saved data cannot be loaded.
+        // Use starter data if saved data cannot be loaded.
 
     }
 
+    columns = [...DEFAULT_COLUMNS];
     rows = sampleRows.map(normalizeRow);
 
 }
@@ -859,7 +903,11 @@ function initLookupSelects() {
 
 function allColumnNames() {
 
-    return [...FIXED_COLUMNS, ...columns];
+    return [
+        ...LOOKUP_FIELDS,
+        "Total",
+        ...columns
+    ];
 
 }
 
@@ -894,34 +942,24 @@ function focusDatabaseMatch(rowIndex) {
         return;
     }
 
-    // Wait until the browser has completed the table layout.
-
     requestAnimationFrame(() => {
 
         const rowRect = matchingRow.getBoundingClientRect();
         const windowRect = databaseWindow.getBoundingClientRect();
-
-        // Calculate the row's position inside the scrollable window.
 
         const rowPosition =
             databaseWindow.scrollTop +
             rowRect.top -
             windowRect.top;
 
-        // Centre the matching row vertically.
-
         const centredPosition =
             rowPosition -
             (databaseWindow.clientHeight - matchingRow.offsetHeight) / 2;
-
-        // Scroll the database window itself, not the whole page.
 
         databaseWindow.scrollTo({
             top: Math.max(0, centredPosition),
             behavior: "smooth"
         });
-
-        // Give the matching row keyboard focus without moving the page.
 
         matchingRow.focus({
             preventScroll: true
@@ -947,12 +985,12 @@ function renderDatabase() {
                     ${escapeHtml(name)}
 
                     ${
-                        index >= 5
+                        index >= 9
                             ? `
                                 <button
                                     class="small danger"
                                     type="button"
-                                    data-delete-column="${index - 5}"
+                                    data-delete-column="${index - 9}"
                                     title="Delete ${escapeHtml(name)}"
                                 >×</button>
                             `
@@ -986,8 +1024,6 @@ function renderDatabase() {
                         ? "search-highlight"
                         : "";
 
-                // Directional numbers are plain text and cannot be edited.
-
                 const numberCells = LOOKUP_FIELDS.map(key => `
                     <td class="number-cell">
                         <span class="fixed-value">
@@ -996,17 +1032,11 @@ function renderDatabase() {
                     </td>
                 `).join("");
 
-
-                // Total is calculated and locked.
-
                 const totalCell = `
                     <td class="total-cell">
                         ${totalFor(row)}
                     </td>
                 `;
-
-
-                // Other fields remain editable.
 
                 const extraCells = columns.map(key => `
                     <td>
@@ -1019,7 +1049,6 @@ function renderDatabase() {
                         >
                     </td>
                 `).join("");
-
 
                 return `
                     <tr
@@ -1048,7 +1077,6 @@ function renderDatabase() {
 
     }
 
-
     $("rowCount").textContent =
         `${rows.length} ${rows.length === 1 ? "entry" : "entries"} · Saved`;
 
@@ -1059,7 +1087,7 @@ function renderDatabase() {
    DISPLAY SEARCH RESULTS
 -------------------------------------------------- */
 
-function showLookupResult(matches, query) {
+function showLookupResult(matches) {
 
     const result = $("lookupResult");
 
@@ -1067,15 +1095,13 @@ function showLookupResult(matches, query) {
 
         result.innerHTML = `
             <div class="message error">
-                No exact match found for
-                ${query.map(escapeHtml).join(" / ")}.
+                No matching entries found.
             </div>
         `;
 
         return;
 
     }
-
 
     const headers = allColumnNames();
 
@@ -1085,8 +1111,8 @@ function showLookupResult(matches, query) {
 
             ${
                 matches.length === 1
-                    ? "Exact match found."
-                    : `${matches.length} exact matches found.`
+                    ? "1 matching entry found."
+                    : `${matches.length} matching entries found.`
             }
 
         </div>
@@ -1154,25 +1180,33 @@ function search() {
 
     clearHighlights();
 
-    const query = LOOKUP_FIELDS.map(
-        key => Number($("lookup" + key).value)
+    const directionalValues = LOOKUP_FIELDS.map(
+        key => $("lookup" + key).value
+    );
+
+    const anyDirectionalSearch = directionalValues.some(
+        value => value !== ""
+    );
+
+    const allDirectionalSearch = directionalValues.every(
+        value => value !== ""
+    );
+
+    const textQuery = REQUIRED_DATA_COLUMNS.map(key => ({
+        key,
+        value: $("lookup" + key).value.trim().toLowerCase()
+    }));
+
+    const hasTextSearch = textQuery.some(
+        item => item.value !== ""
     );
 
 
-    // Check all four numbers.
-
-    if (
-        LOOKUP_FIELDS.some(
-            (key, index) =>
-                !Number.isInteger(query[index]) ||
-                query[index] < 1 ||
-                query[index] > 10
-        )
-    ) {
+    if (!anyDirectionalSearch && !hasTextSearch) {
 
         $("lookupResult").innerHTML = `
             <div class="message error">
-                Please choose a number from 1 to 10 for all four sides.
+                Enter at least one search value.
             </div>
         `;
 
@@ -1181,27 +1215,72 @@ function search() {
     }
 
 
-    // Exact match only.
+    if (anyDirectionalSearch && !allDirectionalSearch) {
+
+        $("lookupResult").innerHTML = `
+            <div class="message error">
+                Please enter all four directional numbers, or leave all four blank.
+            </div>
+        `;
+
+        return;
+
+    }
+
+
+    const query = directionalValues.map(Number);
+
+
+    if (
+        anyDirectionalSearch &&
+        query.some(
+            value =>
+                !Number.isInteger(value) ||
+                value < 1 ||
+                value > 10
+        )
+    ) {
+
+        $("lookupResult").innerHTML = `
+            <div class="message error">
+                Directional numbers must be whole numbers from 1 to 10.
+            </div>
+        `;
+
+        return;
+
+    }
+
 
     const matches = rows
         .map((row, index) => ({row, index}))
-        .filter(({row}) =>
-            LOOKUP_FIELDS.every(
-                (key, index) =>
-                    Number(row[key]) === query[index]
-            )
-        );
+        .filter(({row}) => {
+
+            const directionMatches =
+                !anyDirectionalSearch ||
+                LOOKUP_FIELDS.every(
+                    (key, index) =>
+                        Number(row[key]) === query[index]
+                );
+
+            const textMatches =
+                textQuery.every(({key, value}) =>
+                    !value ||
+                    String(row[key] ?? "")
+                        .toLowerCase()
+                        .includes(value)
+                );
+
+            return directionMatches && textMatches;
+
+        });
 
 
     highlightedRows = matches.map(match => match.index);
 
-    showLookupResult(matches, query);
-
-    // Re-render the database with matching rows highlighted.
+    showLookupResult(matches);
 
     renderDatabase();
-
-    // Scroll the internal database window to the first match.
 
     if (matches.length) {
         focusDatabaseMatch(matches[0].index);
@@ -1217,9 +1296,6 @@ function search() {
 function addRow() {
 
     const row = {};
-
-    // Ask for the four directional numbers once.
-    // They are locked after the row has been created.
 
     for (const key of LOOKUP_FIELDS) {
 
@@ -1409,7 +1485,7 @@ function exportJson() {
     link.click();
     link.remove();
 
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 
 }
 
@@ -1430,13 +1506,11 @@ function exportCsv() {
 
     };
 
-
     const lines = [];
 
     lines.push(
         headers.map(csvCell).join(",")
     );
-
 
     rows.forEach(row => {
 
@@ -1456,7 +1530,6 @@ function exportCsv() {
 
     });
 
-
     const csv = "\uFEFF" + lines.join("\r\n");
 
     const blob = new Blob(
@@ -1474,7 +1547,7 @@ function exportCsv() {
     link.click();
     link.remove();
 
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 
 }
 
@@ -1498,12 +1571,16 @@ function importObject(data) {
     }
 
 
-    const importedColumns = data.columns.filter(
-        c =>
-            typeof c === "string" &&
-            c.trim() &&
-            !FIXED_COLUMNS.includes(c)
-    );
+    const importedColumns = [
+        ...DEFAULT_COLUMNS,
+        ...data.columns.filter(
+            c =>
+                typeof c === "string" &&
+                c.trim() &&
+                !FIXED_COLUMNS.includes(c) &&
+                !DEFAULT_COLUMNS.includes(c)
+        )
+    ];
 
 
     const importedRows = data.rows.map(source => {
@@ -1586,10 +1663,7 @@ function importPastedTable() {
 
 
     const required = [
-        "Top",
-        "Right",
-        "Bottom",
-        "Left"
+        ...LOOKUP_FIELDS
     ];
 
     const normalizedHeader = header.map(
@@ -1612,34 +1686,43 @@ function importPastedTable() {
     }
 
 
-    const extras = header
-        .slice(4)
-        .filter(
-            h =>
-                h &&
-                h.toLowerCase() !== "total"
-        );
+    const dataColumns = header.slice(4).filter(
+        h => h && h.toLowerCase() !== "total"
+    );
 
 
-    if (
-        new Set(
-            extras.map(h => h.toLowerCase())
-        ).size !== extras.length ||
+    const seenColumns = new Set();
 
-        extras.some(
-            h =>
-                FIXED_COLUMNS.some(
-                    k => k.toLowerCase() === h.toLowerCase()
-                )
-        )
-    ) {
+    for (const name of dataColumns) {
 
-        $("pasteStatus").textContent =
-            "Column headings must be unique and cannot duplicate fixed columns.";
+        const lower = name.toLowerCase();
 
-        return;
+        if (seenColumns.has(lower)) {
+
+            $("pasteStatus").textContent =
+                "Column headings must be unique.";
+
+            return;
+
+        }
+
+        seenColumns.add(lower);
 
     }
+
+
+    const importedColumns = [
+        ...DEFAULT_COLUMNS,
+        ...dataColumns.filter(
+            name =>
+                !DEFAULT_COLUMNS.some(
+                    fixed => fixed.toLowerCase() === name.toLowerCase()
+                ) &&
+                !FIXED_COLUMNS.some(
+                    fixed => fixed.toLowerCase() === name.toLowerCase()
+                )
+        )
+    ];
 
 
     const importedRows = [];
@@ -1680,10 +1763,43 @@ function importPastedTable() {
         }
 
 
-        extras.forEach((key, i) => {
-            row[key] = cells[i + 4] ?? "";
+        header.slice(4).forEach((key, index) => {
+
+            if (
+                key &&
+                key.toLowerCase() !== "total" &&
+                !FIXED_COLUMNS.some(
+                    fixed => fixed.toLowerCase() === key.toLowerCase()
+                )
+            ) {
+
+                row[key] = cells[index + 4] ?? "";
+
+            }
+
         });
 
+
+        // Read permanent fields regardless of their order in the pasted table.
+
+        REQUIRED_DATA_COLUMNS.forEach(key => {
+
+            const columnIndex = header.findIndex(
+                heading =>
+                    heading.toLowerCase() === key.toLowerCase()
+            );
+
+            row[key] =
+                columnIndex >= 0
+                    ? cells[columnIndex] ?? ""
+                    : "";
+
+        });
+
+
+        importedColumns.forEach(key => {
+            row[key] = row[key] ?? "";
+        });
 
         importedRows.push(row);
 
@@ -1699,7 +1815,7 @@ function importPastedTable() {
     }
 
 
-    columns = extras;
+    columns = importedColumns;
     rows = importedRows;
 
     clearHighlights();
@@ -1736,11 +1852,15 @@ $("clearBtn").addEventListener(
             $("lookup" + key).value = "";
         });
 
+        REQUIRED_DATA_COLUMNS.forEach(key => {
+            $("lookup" + key).value = "";
+        });
+
         clearHighlights();
 
         $("lookupResult").innerHTML = `
             <div class="message">
-                Enter the four numbers and select Search.
+                Enter search details and select Search.
             </div>
         `;
 
@@ -1835,12 +1955,10 @@ $("databaseBody").addEventListener(
             return;
         }
 
-
         const rowIndex = Number(input.dataset.row);
         const field = input.dataset.field;
 
-
-        // Only custom/editable columns can be changed.
+        // Only editable columns can be changed.
 
         if (!columns.includes(field)) {
             return;
@@ -1874,7 +1992,6 @@ $("databaseBody").addEventListener(
             "[data-delete-column]"
         );
 
-
         if (rowButton) {
 
             deleteRow(
@@ -1882,7 +1999,6 @@ $("databaseBody").addEventListener(
             );
 
         }
-
 
         if (columnButton) {
 
@@ -1914,15 +2030,11 @@ $("lookupResult").addEventListener(
             return;
         }
 
-
         const rowIndex = Number(
             input.dataset.resultRow
         );
 
         const field = input.dataset.resultField;
-
-
-        // Directional values and Total are never editable.
 
         if (!columns.includes(field)) {
             return;
@@ -1932,30 +2044,34 @@ $("lookupResult").addEventListener(
             return;
         }
 
-
         rows[rowIndex][field] = input.value;
 
         save();
 
-        // Re-render the database but retain the search highlight.
-
         renderDatabase();
-
-        // Keep the matching database row in view.
 
         if (highlightedRows.includes(rowIndex)) {
             focusDatabaseMatch(rowIndex);
         }
 
-        // Update the visible search result with the saved value.
+        // Refresh the search result display after the edit.
 
-        const matchingInput = $("lookupResult").querySelector(
-            `input[data-result-row="${rowIndex}"][data-result-field="${CSS.escape(field)}"]`
+        const currentInputs = $("lookupResult").querySelectorAll(
+            "input[data-result-row]"
         );
 
-        if (matchingInput) {
-            matchingInput.value = input.value;
-        }
+        currentInputs.forEach(resultInput => {
+
+            if (
+                Number(resultInput.dataset.resultRow) === rowIndex &&
+                resultInput.dataset.resultField === field
+            ) {
+
+                resultInput.value = input.value;
+
+            }
+
+        });
 
     }
 );
@@ -1989,7 +2105,6 @@ $("jsonFile").addEventListener(
             return;
         }
 
-
         try {
 
             importObject(
@@ -2006,7 +2121,6 @@ $("jsonFile").addEventListener(
             );
 
         }
-
 
         event.target.value = "";
 
