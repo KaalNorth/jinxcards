@@ -145,12 +145,28 @@ button.small {
 
 .lookup-actions {
     display: flex;
+    flex-wrap: wrap;
+    align-items: end;
     gap: 8px;
     grid-column: 1 / -1;
 }
 
 .lookup-actions button {
     min-width: 100px;
+}
+
+.random-level-control {
+    display: flex;
+    flex-direction: column;
+    width: 130px;
+}
+
+.random-level-control select {
+    min-height: 42px;
+}
+
+.random-status {
+    grid-column: 1 / -1;
 }
 
 .result-box {
@@ -529,7 +545,24 @@ summary {
         <div class="lookup-actions">
             <button id="searchBtn" type="button">Search</button>
             <button id="clearBtn" class="secondary" type="button">Clear</button>
+            <div class="random-level-control">
+                <label for="randomLevel">Random level</label>
+                <select id="randomLevel">
+                    <option value="1">Level 1</option>
+                    <option value="2">Level 2</option>
+                    <option value="3">Level 3</option>
+                    <option value="4">Level 4</option>
+                    <option value="5">Level 5</option>
+                    <option value="6">Level 6</option>
+                    <option value="7">Level 7</option>
+                    <option value="8">Level 8</option>
+                    <option value="9">Level 9</option>
+                    <option value="10">Level 10</option>
+                </select>
+            </div>
+            <button id="randomBtn" type="button">Select random entry</button>
         </div>
+        <div id="randomStatus" class="status random-status" aria-live="polite"></div>
 
     </div>
 
@@ -566,6 +599,7 @@ summary {
 
         <div class="toolbar-right">
             <button id="importBtn" class="secondary" type="button">Import JSON</button>
+            <button id="importCsvBtn" class="secondary" type="button">Import CSV</button>
             <button id="exportBtn" class="secondary" type="button">Export JSON</button>
             <button id="csvBtn" class="secondary" type="button">Export CSV</button>
         </div>
@@ -653,6 +687,13 @@ summary {
     hidden
 >
 
+<input
+    id="csvFile"
+    type="file"
+    accept=".csv,text/csv,application/vnd.ms-excel"
+    hidden
+>
+
 
 <script>
 (() => {
@@ -698,6 +739,26 @@ const DEFAULT_COLUMNS = [
 const ROW_HEIGHT = 42;
 const BUFFER_ROWS = 8;
 const MAX_SEARCH_RESULTS = 100;
+
+/* ================================================
+   RANDOM CARD LEVEL SETTINGS
+   EDIT THESE VALUES AS REQUIRED
+================================================ */
+
+const RANDOM_LEVEL_RULES = {
+
+    1:  { minTotal: 10, maxTotal: 13, maxDirectional: 6 },
+    2:  { minTotal: 12, maxTotal: 15, maxDirectional: 7 },
+    3:  { minTotal: 16, maxTotal: 18, maxDirectional: 7 },
+    4:  { minTotal: 17, maxTotal: 20, maxDirectional: 7 },
+    5:  { minTotal: 20, maxTotal: 22, maxDirectional: 7 },
+    6:  { minTotal: 20, maxTotal: 23, maxDirectional: 8 },
+    7:  { minTotal: 23, maxTotal: 26, maxDirectional: 8 },
+    8:  { minTotal: 23, maxTotal: 26, maxDirectional: 9 },
+    9:  { minTotal: 24, maxTotal: 28, maxDirectional: 10 },
+    10: { minTotal: 26, maxTotal: 30, maxDirectional: 10 }
+
+};
 
 
 /* ================================================
@@ -1284,11 +1345,103 @@ function focusDatabaseMatch(rowIndex) {
 
 
 /* ================================================
+   RANDOM ENTRY SELECTION
+================================================ */
+
+function selectRandomEntries() {
+
+    if (editingCell) {
+        finishCellEdit(true);
+    }
+
+    const level = Number($("randomLevel").value);
+    const requestedCount = 1;
+    const rules = RANDOM_LEVEL_RULES[level];
+
+    if (!rules) {
+        $("randomStatus").textContent = "Choose a valid level.";
+        return;
+    }
+
+    /*
+       A row is available only when every editable field is blank.
+       Directional numbers and the calculated Total are ignored here.
+    */
+    const eligible = [];
+
+    for (let index = 0; index < rows.length; index++) {
+
+        const row = rows[index];
+
+        const hasEditableData = columns.some(key =>
+            String(row[key] ?? "").trim() !== ""
+        );
+
+        if (hasEditableData) {
+            continue;
+        }
+
+        const directions = LOOKUP_FIELDS.map(key => Number(row[key]));
+
+        if (directions.some(value =>
+            !Number.isInteger(value) || value < 1 || value > 10
+        )) {
+            continue;
+        }
+
+        const highestDirectional = Math.max(...directions);
+        const total = totalFor(row);
+
+        if (
+            total >= rules.minTotal &&
+            total <= rules.maxTotal &&
+            highestDirectional <= rules.maxDirectional
+        ) {
+            eligible.push(index);
+        }
+
+    }
+
+    if (eligible.length < requestedCount) {
+        clearHighlights();
+        renderDatabase();
+        $("randomStatus").textContent =
+            `Level ${level}: only ${eligible.length} eligible empty ${eligible.length === 1 ? "entry is" : "entries are"} available; ${requestedCount} requested. No entries selected.`;
+        return;
+    }
+
+    // Fisher-Yates shuffle, then take the requested number without repeats.
+    for (let i = eligible.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [eligible[i], eligible[j]] = [eligible[j], eligible[i]];
+    }
+
+    const selected = eligible.slice(0, requestedCount);
+
+    clearHighlights();
+    highlightedRows = selected;
+    activeSearchMatches = selected.map(index => ({
+        row: rows[index],
+        index
+    }));
+
+    showLookupResult(activeSearchMatches, `Random empty entry selected for Level ${level}.`);
+
+    $("randomStatus").textContent =
+        `${eligible.length.toLocaleString()} eligible empty ${eligible.length === 1 ? "entry" : "entries"} matched Level ${level}; 1 selected. Total range: ${rules.minTotal}–${rules.maxTotal}; maximum directional: ${rules.maxDirectional}.`;
+
+    renderDatabase();
+    focusDatabaseMatch(selected[0]);
+
+}
+
+
+/* ================================================
    SEARCH RESULT TABLE
 ================================================ */
 
 
-function showLookupResult(matches) {
+function showLookupResult(matches, heading = null) {
 
     const result = $("lookupResult");
 
@@ -1314,9 +1467,11 @@ function showLookupResult(matches) {
         <div class="message success result-count">
 
             ${
-                matches.length === 1
-                    ? "1 matching entry found."
-                    : `${matches.length.toLocaleString()} matching entries found.`
+                heading || (
+                    matches.length === 1
+                        ? "1 matching entry found."
+                        : `${matches.length.toLocaleString()} matching entries found.`
+                )
             }
 
             ${
@@ -2308,6 +2463,169 @@ $("jsonFile").addEventListener(
 
 
 /* ================================================
+   CSV FILE IMPORT
+================================================ */
+
+function parseCsv(text) {
+
+    // Handles quoted commas, escaped quotes and line breaks inside quoted cells.
+    const records = [];
+    let record = [];
+    let cell = "";
+    let quoted = false;
+
+    for (let i = 0; i < text.length; i++) {
+
+        const char = text[i];
+
+        if (quoted) {
+            if (char === '"' && text[i + 1] === '"') {
+                cell += '"';
+                i++;
+            } else if (char === '"') {
+                quoted = false;
+            } else {
+                cell += char;
+            }
+            continue;
+        }
+
+        if (char === '"' && cell.length === 0) {
+            quoted = true;
+        } else if (char === ',') {
+            record.push(cell);
+            cell = "";
+        } else if (char === '\n') {
+            record.push(cell.replace(/\r$/, ""));
+            records.push(record);
+            record = [];
+            cell = "";
+        } else {
+            cell += char;
+        }
+    }
+
+    if (quoted) {
+        throw new Error("The CSV contains an unclosed quoted field.");
+    }
+
+    if (cell.length || record.length) {
+        record.push(cell.replace(/\r$/, ""));
+        records.push(record);
+    }
+
+    return records;
+}
+
+
+function importCsvText(raw) {
+
+    const records = parseCsv(raw.replace(/^\uFEFF/, ""));
+
+    while (records.length && records[records.length - 1].every(value => !value.trim())) {
+        records.pop();
+    }
+
+    if (records.length < 2) {
+        throw new Error("The CSV must contain a heading row and at least one data row.");
+    }
+
+    const header = records.shift().map(value => value.trim());
+    const normalizedHeader = header.map(value => value.toLowerCase());
+
+    if (LOOKUP_FIELDS.some((key, index) => normalizedHeader[index] !== key.toLowerCase())) {
+        throw new Error("The first four CSV headings must be Top, Right, Bottom and Left, in that order.");
+    }
+
+    const seen = new Set();
+    for (const name of header) {
+        if (!name) continue;
+        const lower = name.toLowerCase();
+        if (seen.has(lower)) {
+            throw new Error("CSV column headings must be unique.");
+        }
+        seen.add(lower);
+    }
+
+    const importedColumns = [...DEFAULT_COLUMNS];
+
+    header.slice(4).forEach(name => {
+        if (!name || name.toLowerCase() === "total" ||
+            LOOKUP_FIELDS.some(key => key.toLowerCase() === name.toLowerCase())) return;
+
+        if (!importedColumns.some(existing => existing.toLowerCase() === name.toLowerCase())) {
+            importedColumns.push(name);
+        }
+    });
+
+    const importedRows = [];
+
+    records.forEach((cells, rowIndex) => {
+        if (cells.every(value => !String(value ?? "").trim())) return;
+
+        const row = {};
+
+        LOOKUP_FIELDS.forEach((key, index) => {
+            const value = Number(String(cells[index] ?? "").trim());
+            if (!Number.isInteger(value) || value < 1 || value > 10) {
+                throw new Error(`CSV row ${rowIndex + 2} needs four whole numbers from 1 to 10.`);
+            }
+            row[key] = value;
+        });
+
+        importedColumns.forEach(key => {
+            const columnIndex = header.findIndex(name => name.toLowerCase() === key.toLowerCase());
+            row[key] = columnIndex >= 0 && key !== "Total"
+                ? String(cells[columnIndex] ?? "").trim()
+                : "";
+        });
+
+        importedRows.push(row);
+    });
+
+    if (!importedRows.length) {
+        throw new Error("No valid data rows were found in the CSV.");
+    }
+
+    if (!confirm(`Replace the current database with ${importedRows.length.toLocaleString()} CSV rows?`)) {
+        return false;
+    }
+
+    columns = importedColumns;
+    rows = importedRows;
+    clearHighlights();
+    save();
+    renderDatabase();
+    $("databaseWindow").scrollTop = 0;
+
+    $("lookupResult").innerHTML = `
+        <div class="message success">
+            CSV database imported successfully (${rows.length.toLocaleString()} entries).
+        </div>
+    `;
+
+    return true;
+}
+
+
+$("importCsvBtn").addEventListener("click", () => $("csvFile").click());
+
+$("csvFile").addEventListener("change", async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    try {
+        importCsvText(await file.text());
+    } catch (error) {
+        alert(error.message || "Could not import that CSV file.");
+    }
+
+    // Allow the same file to be selected again, including after cancelling.
+    event.target.value = "";
+});
+
+
+/* ================================================
    PASTE GOOGLE DOCS TABLE
 ================================================ */
 
@@ -2507,6 +2825,12 @@ function importPastedTable() {
 /* ================================================
    BUTTON EVENTS
 ================================================ */
+
+$("randomBtn").addEventListener(
+    "click",
+    selectRandomEntries
+);
+
 
 $("searchBtn").addEventListener(
     "click",
