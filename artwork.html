@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JinxCards Artwork Verification</title>
+<style>
+
+:root {
+    color-scheme: dark;
+    --bg: #17191f;
+    --panel: #22252e;
+    --text: #e5e7eb;
+    --muted: #969cab;
+    --line: #343844;
+    --input-bg: #191c23;
+    --input-border: #414653;
+    --accent: #536bb8;
+    --accent-hover: #647ed0;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* Hide panels and interface sections when authentication changes their state. */
+.hidden {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    padding: 35px 25px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.app {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+header {
+    margin-bottom: 25px;
+}
+
+h1 {
+    margin: 0;
+    color: #f3f4f6;
+    font-size: 27px;
+    letter-spacing: 0.5px;
+}
+
+h2 {
+    margin: 0 0 18px;
+    color: #e5e7eb;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.panel {
+    background: var(--panel);
+    padding: 24px;
+    margin-bottom: 22px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    color: #b8bdc9;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+input, select, textarea, button {
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+}
+
+input, select, textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid var(--input-border);
+    border-radius: 6px;
+    background: var(--input-bg);
+    color: var(--text);
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #7188d8;
+    outline: 2px solid rgba(113,136,216,0.2);
+}
+
+button {
+    min-height: 42px;
+    padding: 10px 14px;
+    border: 1px solid #5269b5;
+    border-radius: 6px;
+    background: var(--accent);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+button:hover {
+    background: var(--accent-hover);
+}
+
+button.secondary {
+    background: #343a49;
+    border-color: #454d60;
+    color: #e1e5ef;
+}
+
+button.secondary:hover {
+    background: #41495b;
+}
+
+button.danger {
+    background: #493034;
+    border-color: #67434a;
+    color: #f0b9bd;
+}
+
+button.danger:hover {
+    background: #614047;
+}
+
+button.small {
+    min-height: 29px;
+    padding: 5px 9px;
+    font-size: 12px;
+}
+
+.lookup-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(100px, 1fr));
+    gap: 16px;
+    align-items: end;
+}
+
+.lookup-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 8px;
+    grid-column: 1 / -1;
+}
+
+.lookup-actions button {
+    min-width: 100px;
+}
+
+.random-level-control {
+    display: flex;
+    flex-direction: column;
+    width: 130px;
+}
+
+.random-level-control select {
+    min-height: 42px;
+}
+
+.random-status {
+    grid-column: 1 / -1;
+}
+
+.result-box {
+    margin-top: 17px;
+}
+
+.message {
+    padding: 11px 13px;
+    border: 1px solid #414653;
+    border-radius: 6px;
+    background: #191c23;
+    color: #c5cad5;
+}
+
+.message.success {
+    border-color: #3d6652;
+    background: #202d29;
+    color: #a9d6bb;
+}
+
+.message.error {
+    border-color: #75474c;
+    background: #302326;
+    color: #e6a8ad;
+}
+
+.help {
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.status {
+    color: #aab4d4;
+    font-size: 13px;
+}
+
+/* DATABASE TOOLBAR */
+
+.table-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.toolbar-left,
+.toolbar-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.table-count {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.column-dialog {
+    display: none;
+    align-items: end;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: #191c23;
+}
+
+.column-dialog.open {
+    display: flex;
+}
+
+.column-dialog > div {
+    flex: 1;
+}
+
+/* DATABASE WINDOW */
+
+.table-wrap {
+    display: block;
+    width: 100%;
+    height: min(55vh, 540px);
+    min-height: 220px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid #414653;
+    border-radius: 7px;
+    background: #191c23;
+    position: relative;
+}
+
+table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+    table-layout: auto;
+}
+
+th, td {
+    padding: 6px 10px;
+    border-bottom: 1px solid #343844;
+    text-align: left;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    height: 39px;
+    background: #292d38;
+    color: #c3c9d6;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+td {
+    height: 42px;
+    color: #e0e3ea;
+    font-size: 13px;
+}
+
+tbody tr.data-row {
+    height: 42px;
+    background: #22252e;
+}
+
+tbody tr.data-row:nth-child(even) {
+    background: #252832;
+}
+
+tbody tr.data-row:hover {
+    background: #2d3240;
+}
+
+.number-cell {
+    min-width: 55px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.total-cell {
+    min-width: 58px;
+    background: rgba(83,107,184,0.10);
+    color: #c4d0fa;
+    font-weight: 700;
+    text-align: center;
+}
+
+.cell-value {
+    display: block;
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: text;
+}
+
+.cell-value:hover {
+    color: #b8c8ff;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+}
+
+.cell-editor {
+    width: 100%;
+    min-width: 80px;
+    min-height: 29px;
+    height: 29px;
+    padding: 4px 7px;
+    border: 1px solid #7188d8;
+    border-radius: 4px;
+    background: #191c23;
+    color: white;
+    outline: none;
+}
+
+.spacer-row td {
+    padding: 0 !important;
+    border: 0 !important;
+    line-height: 0 !important;
+    font-size: 0 !important;
+}
+
+.search-highlight,
+.search-highlight td {
+    background: #38476f !important;
+}
+
+.search-highlight {
+    box-shadow: inset 4px 0 #8da5ff;
+}
+
+.data-row:focus {
+    outline: 2px solid #8da5ff;
+    outline-offset: -2px;
+}
+
+.empty {
+    padding: 25px;
+    color: var(--muted);
+    text-align: center;
+}
+
+/* SEARCH RESULTS */
+
+.result-table-wrap {
+    width: 100%;
+    overflow: auto;
+    border: 1px solid #414653;
+    border-radius: 7px;
+    background: #191c23;
+}
+
+.result-table-wrap table {
+    min-width: 900px;
+}
+
+.result-table-wrap th {
+    position: static;
+}
+
+.result-table-wrap td {
+    height: 38px;
+}
+
+.result-table-wrap .cell-value {
+    max-width: 220px;
+}
+
+.result-count {
+    margin-bottom: 10px;
+}
+
+details {
+    margin-top: 18px;
+    padding-top: 15px;
+    border-top: 1px solid var(--line);
+}
+
+summary {
+    color: #d7dbe4;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.paste-area {
+    display: block;
+    min-height: 115px;
+    margin: 12px 0;
+    resize: vertical;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.paste-status {
+    display: inline-block;
+    margin-left: 10px;
+}
+
+@media (max-width: 760px) {
+    body {
+        padding: 22px 12px;
+    }
+
+    .panel {
+        padding: 17px;
+    }
+
+    .lookup-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .table-wrap {
+        height: 46vh;
+        min-height: 180px;
+    }
+}
+
+@media (max-width: 520px) {
+    body {
+        padding: 16px 12px;
+    }
+
+    h1 {
+        font-size: 23px;
+    }
+
+    .panel {
+        padding: 15px;
+    }
+
+    .table-toolbar {
+        align-items: flex-start;
+    }
+
+    .toolbar-left,
+    .toolbar-right {
+        width: 100%;
+    }
+
+    .toolbar-left button,
+    .toolbar-right button {
+        flex: 1;
+    }
+
+    .column-dialog {
+        flex-wrap: wrap;
+    }
+
+    .column-dialog > div {
+        flex-basis: 100%;
+    }
+}
+
+/* ARTWORK MANAGER */
+.artwork-toolbar{display:grid;grid-template-columns:minmax(220px,1.4fr) minmax(150px,.7fr) minmax(180px,1fr);gap:12px;align-items:end;margin:14px 0}
+.artwork-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:16px;align-items:start}
+.artwork-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;max-height:620px;overflow:auto;padding:2px}
+.artwork-tile{min-width:0;padding:7px;background:#191c23;border:1px solid #414653;border-radius:7px;color:var(--text);text-align:left;white-space:normal}
+.artwork-tile.selected{border:2px solid #8198ed;padding:6px;background:#252b3a}
+.artwork-tile img{display:block;width:100%;height:135px;object-fit:contain;background:#101217;margin-bottom:6px}
+.artwork-tile strong{display:block;font-size:11px;overflow-wrap:anywhere}
+.artwork-tile span{display:block;color:var(--muted);font-size:11px}
+.artwork-preview{width:100%;max-height:340px;object-fit:contain;background:#14171d;border:1px solid var(--line);border-radius:6px}
+.artwork-candidate-list{display:grid;gap:6px;max-height:310px;overflow:auto;margin-top:9px}
+.artwork-candidate{display:block;width:100%;text-align:left;white-space:normal;background:#191c23;border:1px solid #414653;color:var(--text)}
+.artwork-candidate.selected{border-color:#8198ed;background:#293149}
+.artwork-candidate small{display:block;color:var(--muted);font-weight:400;margin-top:3px}
+.artwork-pager{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:12px}
+.artwork-pager button{min-height:34px;padding:6px 10px}
+.artwork-status{margin-top:12px;white-space:pre-wrap}
+.artwork-sql{width:100%;min-height:260px;font:12px/1.45 ui-monospace,Consolas,monospace}
+.artwork-chip{display:inline-block;padding:3px 7px;border-radius:4px;background:#303746;color:#cbd5f5;font-size:11px;margin-right:5px}
+@media(max-width:760px){.artwork-toolbar,.artwork-layout{grid-template-columns:1fr}.artwork-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-height:480px}.artwork-tile img{height:110px}}
+
+
+header { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+.brand-subtitle { color:var(--muted); margin:6px 0 0; }
+#artworkManager { margin-top:18px; }
+@media(max-width:600px) { body {padding:18px 12px} .panel {padding:16px} }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+<div class="app">
+<header>
+  <div>
+    <h1>JINXCARDS</h1>
+    <p class="brand-subtitle">ARTWORK VERIFICATION &amp; LINKING</p>
+  </div>
+  <a href="lookup.html" style="color:#aebcf0">Back to Lookup</a>
+</header>
+
+<section class="panel" id="authPanel" style="max-width:520px;margin:40px auto">
+  <h2>Administrator sign-in</h2>
+  <p class="help">Sign in with your JinxCards administrator account to verify artwork and link it to existing cards.</p>
+  <label for="adminEmail">Administrator email</label>
+  <input id="adminEmail" type="email" autocomplete="username" placeholder="Email address">
+  <label for="adminPassword" style="margin-top:12px">Password</label>
+  <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Password">
+  <div style="display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap">
+    <button id="adminLoginBtn" type="button">Sign in</button>
+    <span id="authStatus" class="status">Checking existing session…</span>
+  </div>
+</section>
+
+<div id="artworkApp" class="hidden">
+  <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0">
+    <span id="connectionStateApp" class="status">Administrator verified</span>
+    <button id="signOutBtn" class="secondary" type="button">Sign out</button>
+  </div>
+  <section class="panel" id="artworkManager">
+    <div class="table-toolbar">
+        <div>
+            <h2 style="margin-bottom:3px">Artwork manager</h2>
+            <div class="table-count">Link the blue deck images to existing named cards.</div>
+        </div>
+        <div class="toolbar-right">
+            <button id="artworkSqlToggle" class="secondary" type="button">Storage setup SQL</button>
+        </div>
+    </div>
+    <p class="help">Choose the ZIP containing your seven deck folders. The manager recognises filenames such as <strong>standard-blue-001.webp</strong> and <strong>standard-blue-se-1001.webp</strong>. It does not use the number as a database ID and never creates card records. You choose the existing card for each image.</p>
+    <div class="artwork-toolbar">
+        <div><label for="artworkZip">Artwork ZIP</label><input id="artworkZip" type="file" accept=".zip,application/zip"></div>
+        <div><label for="artworkDeckFilter">Deck</label><select id="artworkDeckFilter"><option value="">All decks</option><option value="standard">Standard</option><option value="vii">VII</option><option value="ix">IX</option><option value="tactics">Tactics</option><option value="triggercross">Trigger Cross</option><option value="vi">VI</option><option value="suikoden">Suikoden</option></select></div>
+        <div><label for="artworkFileSearch">Find image filename</label><input id="artworkFileSearch" type="search" placeholder="e.g. ix-blue-014 or 1002"></div>
+    </div>
+    <div id="artworkZipStatus" class="message">No ZIP loaded yet.</div>
+    <div id="artworkSqlPanel" class="hidden" style="margin-top:14px">
+        <p class="help">Run this once in the Supabase SQL Editor for your JinxCards project. It creates a public-read bucket and restricts uploads, updates and deletes to accounts accepted by your existing <code>public.jx_is_admin()</code> function.</p>
+        <textarea id="artworkSql" class="artwork-sql" readonly>INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES ('card-artwork', 'card-artwork', true, 10485760, ARRAY['image/webp','image/png','image/jpeg'])
+ON CONFLICT (id) DO UPDATE SET public = true, file_size_limit = 10485760, allowed_mime_types = EXCLUDED.allowed_mime_types;
+
+DROP POLICY IF EXISTS "JinxCards artwork is publicly readable" ON storage.objects;
+CREATE POLICY "JinxCards artwork is publicly readable"
+ON storage.objects FOR SELECT TO public
+USING (bucket_id = 'card-artwork');
+
+DROP POLICY IF EXISTS "JinxCards admins can upload artwork" ON storage.objects;
+CREATE POLICY "JinxCards admins can upload artwork"
+ON storage.objects FOR INSERT TO authenticated
+WITH CHECK (bucket_id = 'card-artwork' AND public.jx_is_admin());
+
+DROP POLICY IF EXISTS "JinxCards admins can update artwork" ON storage.objects;
+CREATE POLICY "JinxCards admins can update artwork"
+ON storage.objects FOR UPDATE TO authenticated
+USING (bucket_id = 'card-artwork' AND public.jx_is_admin())
+WITH CHECK (bucket_id = 'card-artwork' AND public.jx_is_admin());
+
+DROP POLICY IF EXISTS "JinxCards admins can delete artwork" ON storage.objects;
+CREATE POLICY "JinxCards admins can delete artwork"
+ON storage.objects FOR DELETE TO authenticated
+USING (bucket_id = 'card-artwork' AND public.jx_is_admin());</textarea>
+        <div class="actions"><button id="copyArtworkSql" type="button">Copy setup SQL</button></div>
+    </div>
+    <div class="artwork-layout" style="margin-top:16px">
+        <div>
+            <div class="table-toolbar"><strong id="artworkGridHeading">Images in ZIP</strong><span id="artworkGridCount" class="table-count">0 images</span></div>
+            <div id="artworkGrid" class="artwork-grid"><div class="help">Load a ZIP to see image previews here.</div></div>
+            <div class="artwork-pager"><button id="artworkPrev" class="secondary" type="button" disabled>Previous</button><span id="artworkPageLabel" class="table-count">Page 0 of 0</span><button id="artworkNext" class="secondary" type="button" disabled>Next</button></div>
+        </div>
+        <div>
+            <div id="artworkSelectedPanel" class="message">Select an image to link it to a card.</div>
+            <div id="artworkDetail" class="hidden" style="margin-top:12px">
+                <img id="artworkPreview" class="artwork-preview" alt="Selected card artwork preview">
+                <p id="artworkFileInfo" class="help"></p>
+                <label for="artworkCardSearch" style="margin-top:12px">Find existing card by name</label>
+                <input id="artworkCardSearch" type="search" placeholder="Type at least 2 characters">
+                <div id="artworkCandidates" class="artwork-candidate-list"><div class="help">Search for a named card to link this image.</div></div>
+                <div id="artworkChosenCard" class="message" style="margin-top:10px">No database card selected.</div>
+                <div class="actions"><button id="uploadArtworkBtn" type="button" disabled>Upload and link artwork</button><button id="nextArtworkBtn" class="secondary" type="button">Next image</button></div>
+            </div>
+        </div>
+    </div>
+    <div id="artworkActionStatus" class="artwork-status" aria-live="polite"></div>
+</section>
+  <p class="help">This is a separate artwork tool. Your existing Lookup page is unchanged.</p>
+</div>
+</div>
+
+<script>
+(() => {
+"use strict";
+const SUPABASE_URL = 'https://lcaipwtljblsnlarcbjf.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_S33ZeZdIYyFW7pfUkFNp_g_-GN2MwU-';
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+const setText = (id, value) => { const el=$(id); if(el) el.textContent=value; };
+const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let rows=[], isAdmin=false;
+
+async function verifyAdmin() {
+  const {data,error} = await supabase.rpc('jx_is_admin');
+  if(error) throw error;
+  return !!data;
+}
+async function loadNamedCards() {
+  let all=[], from=0;
+  while(true) {
+    const {data,error} = await supabase.from('cards')
+      .select('id,name,level,deck,element,top,right,bottom,left,image_url,active')
+      .not('name','is',null).neq('name','').neq('name','Unnamed card')
+      .order('name',{ascending:true}).range(from,from+999);
+    if(error) throw error;
+    all.push(...(data||[]));
+    if(!data || data.length<1000) break;
+    from+=1000;
+  }
+  rows=all.map(c=>({id:c.id,Name:c.name??'',Deck:c.deck??'',Level:c.level??'',Element:c.element??'',Top:c.top,Right:c.right,Bottom:c.bottom,Left:c.left,image_url:c.image_url??''}));
+  setText('connectionStateApp',`${rows.length.toLocaleString()} named cards loaded · Administrator verified`);
+}
+function showApp() {
+  $('authPanel').classList.add('hidden');
+  $('artworkApp').classList.remove('hidden');
+}
+async function authenticateExistingSession() {
+  try {
+    const {data,error}=await supabase.auth.getSession();
+    if(error) throw error;
+    if(!data.session) { setText('authStatus','Please sign in as administrator.'); return; }
+    isAdmin=await verifyAdmin();
+    if(!isAdmin) { await supabase.auth.signOut(); setText('authStatus','This account is not registered as a JinxCards administrator.'); return; }
+    showApp();
+    await loadNamedCards();
+  } catch(e) { setText('authStatus',e.message); }
+}
+$('adminLoginBtn').addEventListener('click',async()=>{
+  const email=$('adminEmail').value.trim(), password=$('adminPassword').value;
+  if(!email||!password) { setText('authStatus','Enter your email and password.'); return; }
+  $('adminLoginBtn').disabled=true;
+  try {
+    setText('authStatus','Checking administrator account…');
+    const {error}=await supabase.auth.signInWithPassword({email,password});
+    if(error) throw error;
+    isAdmin=await verifyAdmin();
+    if(!isAdmin) { await supabase.auth.signOut(); throw new Error('This account is not registered as a JinxCards administrator.'); }
+    showApp();
+    await loadNamedCards();
+  } catch(e) {
+    $('artworkApp').classList.add('hidden'); $('authPanel').classList.remove('hidden');
+    setText('authStatus',e.message);
+  } finally { $('adminLoginBtn').disabled=false; }
+});
+$('signOutBtn').addEventListener('click',async()=>{
+  await supabase.auth.signOut(); isAdmin=false; rows=[];
+  $('artworkApp').classList.add('hidden'); $('authPanel').classList.remove('hidden');
+  setText('authStatus','Signed out. Sign in to continue.');
+});
+
+const ARTWORK_DECKS=['standard','vii','ix','tactics','triggercross','vi','suikoden'];
+const ARTWORK_PAGE_SIZE=30;
+let artworkFiles=[], artworkPage=0, artworkSelectedKey=null, artworkSelectedCardId=null;
+let artworkObjectUrls=[], artworkPreviewUrl=null, artworkBusy=false;
+const artworkKey=f=>`${f.deck}/${f.filename}`;
+function revokeArtworkUrls() { artworkObjectUrls.forEach(u=>URL.revokeObjectURL(u)); artworkObjectUrls=[]; }
+function artworkSelected() { return artworkFiles.find(f=>artworkKey(f)===artworkSelectedKey)||null; }
+function artworkFiltered() {
+  const deck=$('artworkDeckFilter').value, term=$('artworkFileSearch').value.trim().toLowerCase();
+  return artworkFiles.filter(f=>(!deck||f.deck===deck)&&(!term||f.filename.toLowerCase().includes(term)||String(f.number).includes(term)));
+}
+function renderArtworkGrid() {
+  revokeArtworkUrls();
+  const list=artworkFiltered(), pages=Math.max(1,Math.ceil(list.length/ARTWORK_PAGE_SIZE));
+  artworkPage=Math.min(artworkPage,pages-1);
+  const start=artworkPage*ARTWORK_PAGE_SIZE, shown=list.slice(start,start+ARTWORK_PAGE_SIZE);
+  setText('artworkGridCount',`${list.length.toLocaleString()} images · ${artworkFiles.length.toLocaleString()} loaded`);
+  setText('artworkPageLabel',`Page ${list.length?artworkPage+1:0} of ${list.length?pages:0}`);
+  $('artworkPrev').disabled=artworkPage<=0; $('artworkNext').disabled=artworkPage>=pages-1||!list.length;
+  $('artworkGrid').innerHTML=shown.map(f=>{
+    const url=URL.createObjectURL(f.blob); artworkObjectUrls.push(url);
+    const selected=artworkKey(f)===artworkSelectedKey?' selected':'';
+    return `<button type="button" class="artwork-tile${selected}" data-artwork-key="${esc(artworkKey(f))}"><img src="${url}" loading="lazy" alt=""><strong>${esc(f.filename)}</strong><span>${esc(f.deck)} · ${f.isSE?'SE':'Standard'}</span></button>`;
+  }).join('')||'<div class="help">No images match this filter.</div>';
+  setText('artworkGridHeading',list.length?'Select an image':'Images in ZIP');
+}
+function renderArtworkCandidates() {
+  const term=$('artworkCardSearch').value.trim().toLowerCase(), box=$('artworkCandidates'), file=artworkSelected();
+  artworkSelectedCardId=null; $('uploadArtworkBtn').disabled=true;
+  $('artworkChosenCard').textContent='No database card selected.';
+  if(term.length<2) { box.innerHTML='<div class="help">Type at least 2 characters to search named cards.</div>'; return; }
+  const matches=rows.filter(r=>[r.Name,r.Deck,r.Level,r.Element].some(v=>String(v??'').toLowerCase().includes(term)));
+  matches.sort((a,b)=>{
+    const fdeck=file?.deck.toLowerCase()||'';
+    const ad=String(a.Deck||'').trim().toLowerCase()===fdeck?0:1;
+    const bd=String(b.Deck||'').trim().toLowerCase()===fdeck?0:1;
+    return ad-bd||String(a.Name).localeCompare(String(b.Name));
+  });
+  box.innerHTML=matches.slice(0,30).map(r=>`<button type="button" class="artwork-candidate" data-artwork-card="${esc(r.id)}">${esc(r.Name)}<small>${esc(r.Deck||'No deck')} · ${r.Level?`Level ${esc(r.Level)}`:'No level'} · ${[r.Top,r.Right,r.Bottom,r.Left].join('/')}</small></button>`).join('')||'<div class="help">No named cards match that search.</div>';
+  if(matches.length>30) box.insertAdjacentHTML('beforeend',`<div class="help">Showing 30 of ${matches.length.toLocaleString()} matches. Add more search text to narrow the list.</div>`);
+}
+function selectArtworkFile(key) {
+  const f=artworkFiles.find(x=>artworkKey(x)===key); if(!f)return;
+  artworkSelectedKey=key; artworkSelectedCardId=null;
+  if(artworkPreviewUrl) URL.revokeObjectURL(artworkPreviewUrl);
+  artworkPreviewUrl=URL.createObjectURL(f.blob); $('artworkPreview').src=artworkPreviewUrl;
+  $('artworkFileInfo').innerHTML=`<span class="artwork-chip">${esc(f.deck)}</span><span class="artwork-chip">${f.isSE?'Special Edition':'Standard'}</span><br>${esc(f.filename)}<br>Source-set card number: ${esc(f.number)}. This is not treated as a database ID.`;
+  $('artworkDetail').classList.remove('hidden'); $('artworkSelectedPanel').classList.add('hidden');
+  $('artworkCardSearch').value=''; $('artworkCandidates').innerHTML='<div class="help">Type at least 2 characters to search named cards.</div>';
+  $('artworkChosenCard').textContent='No database card selected.'; $('uploadArtworkBtn').disabled=true;
+  setText('artworkActionStatus',''); renderArtworkGrid();
+}
+async function loadArtworkZip(file) {
+  if(!window.JSZip) throw new Error('ZIP library failed to load. Refresh the page and try again.');
+  $('artworkZipStatus').textContent='Reading ZIP and checking image filenames…';
+  artworkFiles=[]; artworkSelectedKey=null; artworkPage=0;
+  $('artworkDetail').classList.add('hidden'); $('artworkSelectedPanel').classList.remove('hidden');
+  $('artworkSelectedPanel').textContent='Select an image to link it to a card.';
+  if(artworkPreviewUrl) { URL.revokeObjectURL(artworkPreviewUrl); artworkPreviewUrl=null; }
+  revokeArtworkUrls();
+  const zip=await JSZip.loadAsync(file), entries=Object.values(zip.files).filter(x=>!x.dir && /\.webp$/i.test(x.name));
+  const parsed=[]; let ignored=0;
+  for(const entry of entries) {
+    const filename=entry.name.split('/').pop();
+    const match=filename.match(/^([a-z0-9_-]+)-blue(-se)?-(\d{3,4})\.webp$/i);
+    if(!match) { ignored++; continue; }
+    const deck=match[1].toLowerCase(), isSE=!!match[2], number=Number(match[3]);
+    const validNumber=isSE?(number>=1001&&number<=1005):(number>=1&&number<=110);
+    if(!ARTWORK_DECKS.includes(deck)||!validNumber) { ignored++; continue; }
+    const blob=await entry.async('blob');
+    parsed.push({deck,filename,number,isSE,blob,zipPath:entry.name});
+  }
+  parsed.sort((a,b)=>ARTWORK_DECKS.indexOf(a.deck)-ARTWORK_DECKS.indexOf(b.deck)||Number(a.isSE)-Number(b.isSE)||a.number-b.number);
+  artworkFiles=parsed;
+  const counts=ARTWORK_DECKS.map(d=>`${d}: ${parsed.filter(f=>f.deck===d).length}/115`);
+  $('artworkZipStatus').innerHTML=`<div class="message success">Loaded ${parsed.length.toLocaleString()} WebP images. ${ignored?`${ignored} files ignored because their names did not match.`:''}<br>${counts.map(esc).join(' · ')}</div>`;
+  renderArtworkGrid();
+  if(!parsed.length) throw new Error('No matching files found. Expected names like standard-blue-001.webp and standard-blue-se-1001.webp.');
+}
+function findCardById(id) { return rows.find(r=>String(r.id)===String(id)); }
+async function uploadAndLinkArtwork() {
+  if(artworkBusy)return;
+  const f=artworkSelected(), card=findCardById(artworkSelectedCardId);
+  if(!f||!card||!card.id) { alert('Select an image and an existing database card first.'); return; }
+  if(card.image_url&&!confirm(`This card already has artwork. Replace it?\n\n${card.Name}\n\nThe existing image_url will be replaced.`))return;
+  if(!isAdmin) { alert('Administrator sign-in is required.'); return; }
+  artworkBusy=true; $('uploadArtworkBtn').disabled=true; $('uploadArtworkBtn').textContent='Uploading…';
+  try {
+    const storagePath=`blue/${f.deck.toLowerCase()}/${f.filename}`;
+    setText('artworkActionStatus',`Uploading ${f.filename} to Supabase Storage…`);
+    const {error:uploadError}=await supabase.storage.from('card-artwork').upload(storagePath,f.blob,{upsert:true,contentType:'image/webp',cacheControl:'31536000'});
+    if(uploadError) throw uploadError;
+    const {data:urlData}=supabase.storage.from('card-artwork').getPublicUrl(storagePath);
+    const publicUrl=urlData?.publicUrl;
+    if(!publicUrl) throw new Error('Supabase did not return a public image URL. Check that the card-artwork bucket is public.');
+    const {error:updateError}=await supabase.from('cards').update({image_url:publicUrl}).eq('id',card.id).select('id').single();
+    if(updateError) throw updateError;
+    card.image_url=publicUrl;
+    setText('artworkActionStatus',`Success: ${f.filename} is now linked to ${card.Name}.`);
+    setText('connectionStateApp',`Artwork saved · ${rows.length.toLocaleString()} named cards loaded`);
+    $('artworkChosenCard').textContent=`Linked to: ${card.Name} · ${card.Deck||'No deck'}`;
+  } catch(e) {
+    setText('artworkActionStatus',`Upload/link failed: ${e.message}\nCheck that the card-artwork bucket and its policies have been created using the setup SQL above.`);
+    alert('Artwork upload failed: '+e.message);
+  } finally {
+    artworkBusy=false; $('uploadArtworkBtn').textContent='Upload and link artwork';
+    $('uploadArtworkBtn').disabled=!artworkSelectedCardId;
+  }
+}
+$('artworkZip').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{await loadArtworkZip(f);}catch(err){$('artworkZipStatus').textContent='ZIP error: '+err.message;alert('Could not read artwork ZIP: '+err.message);}e.target.value='';});
+$('artworkGrid').addEventListener('click',e=>{const b=e.target.closest('[data-artwork-key]');if(b)selectArtworkFile(b.dataset.artworkKey);});
+$('artworkDeckFilter').addEventListener('change',()=>{artworkPage=0;renderArtworkGrid();});
+$('artworkFileSearch').addEventListener('input',()=>{artworkPage=0;renderArtworkGrid();});
+$('artworkPrev').addEventListener('click',()=>{artworkPage=Math.max(0,artworkPage-1);renderArtworkGrid();});
+$('artworkNext').addEventListener('click',()=>{artworkPage++;renderArtworkGrid();});
+$('artworkCardSearch').addEventListener('input',renderArtworkCandidates);
+$('artworkCandidates').addEventListener('click',e=>{
+  const b=e.target.closest('[data-artwork-card]'); if(!b)return;
+  const card=findCardById(b.dataset.artworkCard); if(!card)return;
+  artworkSelectedCardId=card.id;
+  $('artworkCandidates').querySelectorAll('.artwork-candidate').forEach(x=>x.classList.toggle('selected',x===b));
+  $('artworkChosenCard').textContent=`Selected: ${card.Name} · ${card.Deck||'No deck'} · ${card.Level?`Level ${card.Level}`:'No level'}`;
+  $('uploadArtworkBtn').disabled=false;
+});
+$('uploadArtworkBtn').addEventListener('click',uploadAndLinkArtwork);
+$('nextArtworkBtn').addEventListener('click',()=>{
+  const list=artworkFiltered(),i=list.findIndex(f=>artworkKey(f)===artworkSelectedKey);
+  if(i>=0&&i<list.length-1){const next=list[i+1],page=Math.floor((i+1)/ARTWORK_PAGE_SIZE);if(page!==artworkPage){artworkPage=page;renderArtworkGrid();}selectArtworkFile(artworkKey(next));}
+});
+$('artworkSqlToggle').addEventListener('click',()=>$('artworkSqlPanel').classList.toggle('hidden'));
+$('copyArtworkSql').addEventListener('click',async()=>{
+  const value=$('artworkSql').value;
+  try{await navigator.clipboard.writeText(value);setText('artworkActionStatus','Setup SQL copied. Paste it into the Supabase SQL Editor and run it once.');}
+  catch(e){$('artworkSql').focus();$('artworkSql').select();setText('artworkActionStatus','Select the SQL above and copy it manually.');}
+});
+authenticateExistingSession();
+})();
+</script>
+</body>
+</html>
