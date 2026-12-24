@@ -47,8 +47,8 @@
 const $ = id => document.getElementById(id);
 const LOCAL_KEY='jinxcards_draft_cards_v1';
 // ADMIN: paste your Supabase Project URL and anon/publishable key here once before publishing.
-const SUPABASE_URL='PASTE_YOUR_SUPABASE_PROJECT_URL_HERE';
-const SUPABASE_ANON_KEY='PASTE_YOUR_SUPABASE_ANON_OR_PUBLISHABLE_KEY_HERE';
+const SUPABASE_URL='https://lcaipwtljblsnlarcbjf.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_S33ZeZdIYyFW7pfUkFNp_g_-GN2MwU-';
 let supabase=null, currentRoom=null, currentUser=null, roomState=null, poller=null, localCards=loadLocalCards(), selectedCard=null, isAdmin=false;
 function loadLocalCards(){try{return JSON.parse(localStorage.getItem(LOCAL_KEY)||'[]')}catch{return []}}
 function saveLocalCards(){localStorage.setItem(LOCAL_KEY,JSON.stringify(localCards));}
