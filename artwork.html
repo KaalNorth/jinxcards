@@ -756,17 +756,19 @@ async function loadArtworkZip(file) {
     const match=filename.match(/^([a-z0-9_-]+)-blue(-se)?-(\d{3,4})\.webp$/i);
     if(!match) { ignored++; continue; }
     const deck=match[1].toLowerCase(), isSE=!!match[2], number=Number(match[3]);
-    const validNumber=isSE?(number>=1001&&number<=1005):(number>=1&&number<=110);
+    // SE files may be numbered 001–005 or 1001–1005 depending on the export.
+    // Accept both conventions; standard cards remain 001–110.
+    const validNumber=isSE?((number>=1&&number<=5)||(number>=1001&&number<=1005)):(number>=1&&number<=110);
     if(!ARTWORK_DECKS.includes(deck)||!validNumber) { ignored++; continue; }
     const blob=await entry.async('blob');
     parsed.push({deck,filename,number,isSE,blob,zipPath:entry.name});
   }
   parsed.sort((a,b)=>ARTWORK_DECKS.indexOf(a.deck)-ARTWORK_DECKS.indexOf(b.deck)||Number(a.isSE)-Number(b.isSE)||a.number-b.number);
   artworkFiles=parsed;
-  const counts=ARTWORK_DECKS.map(d=>`${d}: ${parsed.filter(f=>f.deck===d).length}/115`);
+  const counts=ARTWORK_DECKS.map(d=>{const deckFiles=parsed.filter(f=>f.deck===d);return `${d}: ${deckFiles.filter(f=>!f.isSE).length}/110 standard + ${deckFiles.filter(f=>f.isSE).length}/5 SE`;});
   $('artworkZipStatus').innerHTML=`<div class="message success">Loaded ${parsed.length.toLocaleString()} WebP images. ${ignored?`${ignored} files ignored because their names did not match.`:''}<br>${counts.map(esc).join(' · ')}</div>`;
   renderArtworkGrid();
-  if(!parsed.length) throw new Error('No matching files found. Expected names like standard-blue-001.webp and standard-blue-se-1001.webp.');
+  if(!parsed.length) throw new Error('No matching files found. Expected names like standard-blue-001.webp and standard-blue-se-001.webp (or standard-blue-se-1001.webp).');
 }
 function findCardById(id) { return rows.find(r=>String(r.id)===String(id)); }
 async function uploadAndLinkArtwork() {
